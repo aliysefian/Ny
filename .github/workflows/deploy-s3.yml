@@ -1,14 +1,16 @@
-name: Deploy to AWS S3
+name: Deploy to S3 (ArvanCloud Object Storage)
 
-# Uploads the static build (dist/) to an S3 bucket.
-# Required repository secrets (Settings → Secrets and variables → Actions → Secrets):
-#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
-# Required repository variables (… → Variables):
-#   AWS_REGION  (e.g. eu-central-1),  S3_BUCKET  (bucket name only, no s3://)
-# Optional variables:
-#   S3_PREFIX                     key prefix / "folder" inside the bucket (default: bucket root)
-#   CLOUDFRONT_DISTRIBUTION_ID    if set, the CDN cache is invalidated after upload
-#   SITE_URL                      public URL, used for robots.txt / sitemap / social tags
+# Uploads the static build (dist/) to an S3-compatible bucket. Defaults point at ArvanCloud
+# (bucket "aliysefian", region ir-thr-at1); override with repository variables for any other S3 service.
+#
+# Required repository SECRETS (Settings → Secrets and variables → Actions → Secrets):
+#   S3_ACCESS_KEY, S3_SECRET_KEY      (ArvanCloud panel → Object Storage → Access keys)
+# Optional repository VARIABLES:
+#   S3_BUCKET      default: aliysefian
+#   S3_REGION      default: ir-thr-at1
+#   S3_ENDPOINT    default: https://s3.ir-thr-at1.arvanstorage.ir
+#   S3_PREFIX      key prefix ("folder") inside the bucket, default: bucket root
+#   SITE_URL       public URL, used for robots.txt / sitemap / social tags
 
 on:
   push:
@@ -21,6 +23,11 @@ permissions:
 concurrency:
   group: s3-deploy
   cancel-in-progress: true
+
+env:
+  S3_BUCKET: ${{ vars.S3_BUCKET || 'aliysefian' }}
+  S3_REGION: ${{ vars.S3_REGION || 'ir-thr-at1' }}
+  S3_ENDPOINT: ${{ vars.S3_ENDPOINT || 'https://s3.ir-thr-at1.arvanstorage.ir' }}
 
 jobs:
   deploy:
@@ -44,42 +51,27 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
 
-      - name: Check required configuration
+      - name: Upload to bucket
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_REGION: ${{ vars.AWS_REGION }}
-          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          # Keys come only from GitHub secrets; they are never written to files or logs.
+          AWS_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_KEY }}
+          AWS_DEFAULT_REGION: ${{ env.S3_REGION }}
+          AWS_EC2_METADATA_DISABLED: "true"
+          PREFIX: ${{ vars.S3_PREFIX }}
         run: |
-          missing=""
-          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION S3_BUCKET; do
-            [ -z "${!v}" ] && missing="$missing $v"
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::Missing GitHub secrets/variables:$missing (see the header of this workflow)"
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Add the repository secrets S3_ACCESS_KEY and S3_SECRET_KEY (see the header of this workflow)"
             exit 1
           fi
-
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ vars.AWS_REGION }}
-
-      - name: Upload to S3
-        env:
-          DEST: s3://${{ vars.S3_BUCKET }}/${{ vars.S3_PREFIX }}
-        run: |
+          DEST="s3://${S3_BUCKET}/${PREFIX}"
+          S3="aws s3 --endpoint-url ${S3_ENDPOINT}"
           # Fingerprinted files (assets/*) never change under the same name: cache for a year.
-          aws s3 sync dist "$DEST" --delete \
+          $S3 sync dist "$DEST" --delete \
             --exclude "index.html" --exclude "robots.txt" --exclude "sitemap.xml" \
             --cache-control "public,max-age=31536000,immutable"
-          # Entry points must always be revalidated so new deploys show up immediately.
+          # Entry points are always revalidated so a new deploy shows up immediately.
           for f in index.html robots.txt sitemap.xml; do
-            [ -f "dist/$f" ] && aws s3 cp "dist/$f" "${DEST%/}/$f" --cache-control "no-cache"
+            if [ -f "dist/$f" ]; then $S3 cp "dist/$f" "${DEST%/}/$f" --cache-control "no-cache"; fi
           done
           echo "Uploaded $(find dist -type f | wc -l) files to $DEST"
-
-      - name: Invalidate CloudFront cache
-        if: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID != '' }}
-        run: aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/*"
