@@ -1,0 +1,60 @@
+id: html-css-quiz
+title: آزمون HTML و CSS
+description: هشت سؤال دربارهٔ ساختار صفحهٔ وب و استایل‌دهی.
+grade: 11
+course: information-systems-web
+module: 1
+lessons: [html-page-structure, css-basics]
+questions:
+  - id: q1
+    type: mcq
+    text: کدام تگ بزرگ‌ترین عنوان صفحه را می‌سازد؟
+    options: ["<h6>", "<h1>", "<p>", "<title>"]
+    correct: 1
+    explanation: <h1> مهم‌ترین و بزرگ‌ترین عنوان است و <h6> کوچک‌ترین.
+  - id: q2
+    type: mcq
+    text: برای اینکه صفحهٔ فارسی از راست به چپ نمایش داده شود، کدام ویژگی را به تگ html می‌دهیم؟
+    options: [lang="fa", dir="rtl", charset="UTF-8", align="right"]
+    correct: 1
+    explanation: ویژگی dir جهت نوشتن را مشخص می‌کند. lang فقط زبان را اعلام می‌کند.
+  - id: q3
+    type: mcq
+    text: متن «عنوان تب مرورگر» داخل کدام تگ نوشته می‌شود؟
+    options: ["<head>", "<title>", "<h1>", "<body>"]
+    correct: 1
+    explanation: تگ <title> عنوان تب را مشخص می‌کند و داخل <head> قرار می‌گیرد.
+  - id: q4
+    type: truefalse
+    text: ویژگی alt برای تصویر اختیاری و بی‌فایده است.
+    correct: false
+    explanation: alt برای کسانی که تصویر را نمی‌بینند و وقتی تصویر بارگذاری نشود مهم است.
+  - id: q5
+    type: mcq
+    text: در این قانون CSS، کلمهٔ color چه نام دارد؟
+    code:
+      language: css
+      text: |
+        h1 {
+          color: red;
+        }
+    options: [انتخابگر, ویژگی, مقدار, کلاس]
+    correct: 1
+    explanation: h1 انتخابگر، color ویژگی و red مقدار است.
+  - id: q6
+    type: mcq
+    text: فاصلهٔ بیرون یک کادر تا عنصرهای دیگر با کدام ویژگی تنظیم می‌شود؟
+    options: [padding, border, margin, outline]
+    correct: 2
+    explanation: margin فاصلهٔ بیرون و padding فاصلهٔ داخل کادر است.
+  - id: q7
+    type: mcq
+    text: برای انتخاب همهٔ عنصرهایی که class="note" دارند، چه می‌نویسیم؟
+    options: ["note { }", "#note { }", ".note { }", "*note { }"]
+    correct: 2
+    explanation: انتخابگر کلاس با نقطه شروع می‌شود.
+  - id: q8
+    type: truefalse
+    text: HTML برای تعیین ساختار صفحه و CSS برای تعیین ظاهر آن استفاده می‌شود.
+    correct: true
+    explanation: درست است. این جداسازی باعث می‌شود تغییر ظاهر، ساختار را خراب نکند.

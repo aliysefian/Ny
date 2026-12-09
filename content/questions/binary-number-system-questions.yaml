@@ -1,0 +1,64 @@
+id: binary-number-system-questions
+title: نمونه سؤال مبناهای عددی
+description: نمونه سؤال‌های تمرینی پودمان تبدیل مبناها؛ نوع‌های مختلف سؤال.
+grade: 10
+course: basic-technical-knowledge
+module: 3
+term: practice
+questions:
+  - id: q1
+    type: mcq
+    text: عدد دودویی 1010 برابر کدام عدد دهدهی است؟
+    options: ["8", "9", "10", "12"]
+    correct: 2
+    score: 0.5
+    difficulty: beginner
+    explanation: "8 + 2 = 10"
+    lessons: [binary-numbers]
+  - id: q2
+    type: truefalse
+    text: هر بایت از چهار بیت ساخته شده است.
+    correct: false
+    score: 0.5
+    difficulty: beginner
+    explanation: هر بایت هشت بیت دارد.
+    lessons: [binary-numbers]
+  - id: q3
+    type: short
+    text: عدد دهدهی ۲۵ را به مبنای ۲ ببر.
+    answer: "11001"
+    score: 1
+    difficulty: beginner
+    explanation: |
+      با تقسیم‌های متوالی بر ۲، باقی‌مانده‌ها از پایین به بالا ۱، ۱، ۰، ۰، ۱ هستند.
+      بررسی: 16 + 8 + 1 = 25
+    lessons: [decimal-to-binary]
+  - id: q4
+    type: descriptive
+    text: توضیح بده چرا رایانه‌ها از سیستم دودویی استفاده می‌کنند.
+    answer: |
+      مدارهای الکترونیکی رایانه دو حالت پایدار دارند (روشن و خاموش یا ولتاژ بالا و پایین).
+      نمایش این دو حالت با ارقام ۰ و ۱ ساده و قابل‌اعتماد است و ساخت مدارها را ساده‌تر می‌کند.
+    score: 1.5
+    difficulty: intermediate
+    explanation: در پاسخ کامل باید به «دو حالت مدار» و «سادگی و اطمینان» اشاره شود.
+    lessons: [binary-numbers]
+  - id: q5
+    type: mcq
+    text: بزرگ‌ترین عددی که با ۴ بیت می‌شود نوشت کدام است؟
+    options: ["8", "15", "16", "31"]
+    correct: 1
+    score: 1
+    difficulty: intermediate
+    explanation: "1111 = 8 + 4 + 2 + 1 = 15. (با n بیت، بزرگ‌ترین عدد 2^n - 1 است.)"
+    lessons: [binary-numbers]
+  - id: q6
+    type: practical
+    text: با ابزار «مبدل مبناهای عددی» همین سایت، عدد ۲۰۰ را به دودویی و شانزدهی تبدیل کن و جواب را با تبدیل دستی مقایسه کن.
+    answer: |
+      200 در مبنای ۲ برابر 11001000 و در مبنای ۱۶ برابر C8 است.
+      بررسی دستی: 128 + 64 + 8 = 200
+    score: 1
+    difficulty: intermediate
+    explanation: اگر جواب دستی با ابزار فرق داشت، باقی‌مانده‌ها را دوباره بررسی کن.
+    lessons: [decimal-to-binary]

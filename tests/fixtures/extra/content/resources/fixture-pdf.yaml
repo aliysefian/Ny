@@ -1,0 +1,8 @@
+id: fixture-pdf
+title: جزوهٔ آزمایشی
+description: فایل آزمایشی برای آزمون‌های خودکار.
+type: pdf
+grade: 10
+course: basic-technical-knowledge
+module: 3
+file: downloads/fixture.pdf

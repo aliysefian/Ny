@@ -1,0 +1,63 @@
+id: html-css-questions
+title: نمونه سؤال HTML و CSS
+description: سؤال‌های تمرینی ساختار صفحه و استایل‌دهی.
+grade: 11
+course: information-systems-web
+module: 1
+term: first
+questions:
+  - id: q1
+    type: mcq
+    text: کدام تگ برای ساخت پیوند (لینک) استفاده می‌شود؟
+    options: ["<link>", "<a>", "<href>", "<url>"]
+    correct: 1
+    score: 0.5
+    difficulty: beginner
+    explanation: تگ <a> با ویژگی href پیوند می‌سازد.
+    lessons: [html-page-structure]
+  - id: q2
+    type: truefalse
+    text: تگ <title> داخل <body> قرار می‌گیرد.
+    correct: false
+    score: 0.5
+    difficulty: beginner
+    explanation: <title> باید داخل <head> باشد.
+    lessons: [html-page-structure]
+  - id: q3
+    type: short
+    text: خروجی کد زیر چه رنگی دارد؟
+    code:
+      language: html
+      text: |
+        <p style="color: green">سلام</p>
+    answer: متن «سلام» به رنگ سبز نمایش داده می‌شود.
+    score: 0.5
+    difficulty: beginner
+    explanation: ویژگی style مستقیماً روی همین تگ اعمال می‌شود.
+    lessons: [css-basics]
+  - id: q4
+    type: descriptive
+    text: تفاوت margin و padding را با یک مثال توضیح بده.
+    answer: |
+      padding فاصلهٔ داخل کادر است (بین محتوا و لبهٔ کادر) و margin فاصلهٔ بیرون کادر است (بین عنصر و عنصرهای دیگر).
+      مثلاً با افزایش padding دکمه بزرگ‌تر می‌شود، ولی با افزایش margin دکمه از عنصرهای کناری دورتر می‌شود.
+    score: 1.5
+    difficulty: intermediate
+    explanation: برای نمرهٔ کامل، هر دو مفهوم و یک مثال لازم است.
+    lessons: [css-basics]
+  - id: q5
+    type: practical
+    text: یک صفحهٔ HTML بساز که عنوان h1 آن سبز و پاراگراف آن دارای padding ۱۶ پیکسل باشد.
+    answer: |
+      ```html
+      <style>
+        h1 { color: green; }
+        p { padding: 16px; }
+      </style>
+      <h1>عنوان</h1>
+      <p>متن پاراگراف</p>
+      ```
+    score: 2
+    difficulty: intermediate
+    explanation: بررسی کن CSS داخل تگ style یا فایل جدا درست نوشته شده باشد.
+    lessons: [css-basics]

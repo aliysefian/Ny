@@ -1,0 +1,50 @@
+id: ipv4-questions
+title: نمونه سؤال آدرس‌دهی IPv4
+description: سؤال‌های تمرینی آدرس IPv4، ماسک و CIDR.
+grade: 12
+course: network-hardware
+module: 1
+term: second
+questions:
+  - id: q1
+    type: mcq
+    text: ماسک زیرشبکهٔ /16 کدام است؟
+    options: ["255.0.0.0", "255.255.0.0", "255.255.255.0", "255.255.255.255"]
+    correct: 1
+    score: 0.5
+    difficulty: beginner
+    explanation: ۱۶ بیت اول یک است، یعنی دو بخش پر.
+    lessons: [ipv4-subnet-basics]
+  - id: q2
+    type: short
+    text: تعداد میزبان‌های قابل‌استفاده در شبکهٔ /28 را بنویس.
+    answer: "14"
+    score: 1
+    difficulty: intermediate
+    explanation: "32 - 28 = 4 بیت میزبان؛ 2^4 = 16 آدرس و بعد از کم کردن دو آدرس، 14 می‌شود."
+    lessons: [ipv4-subnet-basics]
+  - id: q3
+    type: short
+    text: آدرس شبکه و آدرس پخش 10.0.5.77/28 را بنویس.
+    answer: "آدرس شبکه 10.0.5.64 و آدرس پخش 10.0.5.79"
+    score: 1.5
+    difficulty: advanced
+    explanation: |
+      اندازهٔ هر بلوک ۱۶ است. عدد ۷۷ در بلوک ۶۴ تا ۷۹ قرار دارد؛ شروع بلوک آدرس شبکه و آخر آن آدرس پخش است.
+    lessons: [ipv4-subnet-basics]
+  - id: q4
+    type: truefalse
+    text: در شبکهٔ /24 آدرس 192.168.1.255 را می‌توان به یک رایانه داد.
+    correct: false
+    score: 0.5
+    difficulty: beginner
+    explanation: این آدرس، آدرس پخش (Broadcast) است و به دستگاه داده نمی‌شود.
+    lessons: [ipv4-subnet-basics]
+  - id: q5
+    type: practical
+    text: در رایانهٔ خودت با دستور ipconfig یا ip addr آدرس IP و ماسک را پیدا کن و آدرس شبکه را حساب کن.
+    answer: پاسخ به رایانهٔ هر نفر بستگی دارد. روش درست این است که بخش میزبان آدرس را با توجه به ماسک صفر کنی.
+    score: 1
+    difficulty: intermediate
+    explanation: اگر ماسک 255.255.255.0 بود، فقط بخش آخر آدرس صفر می‌شود.
+    lessons: [ipv4-subnet-basics]
