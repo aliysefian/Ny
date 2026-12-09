@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { hasHorizontalScroll, watchConsole } from './helpers'
+import { watchConsole } from './helpers'
 
 test.describe('desktop', () => {
   test('home page is Persian RTL and navigation works', async ({ page }) => {
