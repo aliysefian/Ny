@@ -38,3 +38,21 @@ pnpm build && pnpm preview
 | deploy با خطای 404 یا «Pages not enabled» تمام می‌شود | Source را روی GitHub Actions بگذارید (مرحلهٔ ۲) |
 | build روی «validate» خطا می‌دهد | پیام را بخوانید؛ نام فایل و فیلد مشکل‌دار نوشته شده است. محلی `pnpm validate` را اجرا کنید |
 | تغییر محتوا دیده نمی‌شود | چند دقیقه صبر کنید و با Ctrl+F5 صفحه را تازه کنید |
+
+## انتشار روی AWS S3 (اختیاری)
+ورکفلو `.github/workflows/deploy-s3.yml` پس از اعتبارسنجی، lint، typecheck و آزمون‌ها، سایت را می‌سازد و همهٔ فایل‌های ایستای `dist/` را با `aws s3 sync --delete` در سطل S3 قرار می‌دهد. فایل‌های دارای هش (`assets/*`) یک سال کش می‌شوند و `index.html`، `robots.txt` و `sitemap.xml` همیشه `no-cache` هستند.
+
+در GitHub: **Settings ← Secrets and variables ← Actions**
+| نوع | نام | توضیح |
+| --- | --- | --- |
+| Secret | `AWS_ACCESS_KEY_ID` | کلید دسترسی کاربر IAM |
+| Secret | `AWS_SECRET_ACCESS_KEY` | کلید محرمانه — هرگز داخل کد یا چت نگذارید |
+| Variable | `AWS_REGION` | مثلاً `eu-central-1` |
+| Variable | `S3_BUCKET` | فقط نام سطل |
+| Variable (اختیاری) | `S3_PREFIX` | پوشه داخل سطل |
+| Variable (اختیاری) | `CLOUDFRONT_DISTRIBUTION_ID` | اگر باشد، کش CDN باطل می‌شود |
+| Variable (اختیاری) | `SITE_URL` | نشانی عمومی برای robots/sitemap |
+
+دسترسی حداقلی کاربر IAM: `s3:ListBucket` روی سطل، و `s3:PutObject`، `s3:DeleteObject` روی `arn:aws:s3:::BUCKET/*` (و `cloudfront:CreateInvalidation` در صورت استفاده).
+سطل باید برای وب‌سایت تنظیم شود: ترجیحاً پشت CloudFront با Origin Access Control، یا Static website hosting با Index document برابر `index.html`. چون مسیرها با `#` هستند، به قانون بازنویسی یا صفحهٔ خطای ۴۰۴ نیاز نیست.
+اگر یکی از مقدارها نباشد، ورکفلو با پیام روشن متوقف می‌شود.

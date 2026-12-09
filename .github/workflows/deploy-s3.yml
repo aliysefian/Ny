@@ -1,0 +1,85 @@
+name: Deploy to AWS S3
+
+# Uploads the static build (dist/) to an S3 bucket.
+# Required repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+# Required repository variables (… → Variables):
+#   AWS_REGION  (e.g. eu-central-1),  S3_BUCKET  (bucket name only, no s3://)
+# Optional variables:
+#   S3_PREFIX                     key prefix / "folder" inside the bucket (default: bucket root)
+#   CLOUDFRONT_DISTRIBUTION_ID    if set, the CDN cache is invalidated after upload
+#   SITE_URL                      public URL, used for robots.txt / sitemap / social tags
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: s3-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate content, lint, typecheck, test
+        run: |
+          pnpm validate
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+      - name: Build
+        run: pnpm exec vite build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Check required configuration
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          missing=""
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION S3_BUCKET; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub secrets/variables:$missing (see the header of this workflow)"
+            exit 1
+          fi
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload to S3
+        env:
+          DEST: s3://${{ vars.S3_BUCKET }}/${{ vars.S3_PREFIX }}
+        run: |
+          # Fingerprinted files (assets/*) never change under the same name: cache for a year.
+          aws s3 sync dist "$DEST" --delete \
+            --exclude "index.html" --exclude "robots.txt" --exclude "sitemap.xml" \
+            --cache-control "public,max-age=31536000,immutable"
+          # Entry points must always be revalidated so new deploys show up immediately.
+          for f in index.html robots.txt sitemap.xml; do
+            [ -f "dist/$f" ] && aws s3 cp "dist/$f" "${DEST%/}/$f" --cache-control "no-cache"
+          done
+          echo "Uploaded $(find dist -type f | wc -l) files to $DEST"
+
+      - name: Invalidate CloudFront cache
+        if: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID != '' }}
+        run: aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/*"
