@@ -26,6 +26,7 @@ const AnnouncementsPage = page(() => import('@/pages/AnnouncementsPage'))
 const SearchPage = page(() => import('@/pages/SearchPage'))
 const MyLearningPage = page(() => import('@/pages/MyLearningPage'))
 const AboutPage = page(() => import('@/pages/AboutPage'))
+const HelpPage = page(() => import('@/pages/HelpPage'))
 const NotFoundPage = page(() => import('@/pages/NotFoundPage'))
 
 /**
@@ -61,6 +62,7 @@ export function App() {
             <Route path="search" element={<SearchPage />} />
             <Route path="my-learning" element={<MyLearningPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="help" element={<HelpPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

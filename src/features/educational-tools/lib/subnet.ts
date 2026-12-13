@@ -116,3 +116,78 @@ export function calculateSubnet(raw: string): SubnetResult {
     },
   }
 }
+
+/** "192.168.1.10" → "11000000.10101000.00000001.00001010" */
+export const ipToBinary = (ip: string) =>
+  ip
+    .split('.')
+    .map((o) => Number(o).toString(2).padStart(8, '0'))
+    .join('.')
+
+export interface SubnetStep {
+  title: string
+  /** Plain Persian explanation. */
+  text: string
+  /** Aligned LTR monospace rows (label + binary/dotted value). */
+  rows?: { label: string; value: string }[]
+}
+
+/** Step-by-step working behind a SubnetInfo, for students. */
+export function explainSubnet(info: SubnetInfo): SubnetStep[] {
+  const hostBits = 32 - info.cidr
+  const steps: SubnetStep[] = [
+    {
+      title: 'آدرس IP را به مبنای ۲ ببر',
+      text: 'هر یک از چهار بخش آدرس را جداگانه به یک عدد ۸ بیتی تبدیل می‌کنیم.',
+      rows: [
+        { label: 'IP', value: info.address },
+        { label: 'IP (binary)', value: ipToBinary(info.address) },
+      ],
+    },
+    {
+      title: `ماسک را از /${info.cidr} بساز`,
+      text: `عدد بعد از / می‌گوید چند بیت اول «یک» است: ${info.cidr} بیت یک و بعد ${hostBits} بیت صفر. بیت‌های یک بخش شبکه و بیت‌های صفر بخش میزبان را نشان می‌دهند.`,
+      rows: [
+        { label: 'Mask', value: info.mask },
+        { label: 'Mask (binary)', value: info.maskBinary },
+      ],
+    },
+    {
+      title: 'آدرس شبکه = IP AND Mask',
+      text: 'هر بیت IP را با بیت متناظر ماسک AND می‌کنیم: فقط جایی که هر دو ۱ باشند، نتیجه ۱ است. در عمل یعنی بیت‌های بخش میزبان همه صفر می‌شوند.',
+      rows: [
+        { label: 'IP', value: ipToBinary(info.address) },
+        { label: 'Mask', value: info.maskBinary },
+        { label: 'AND', value: ipToBinary(info.network) },
+        { label: 'Network', value: info.network },
+      ],
+    },
+  ]
+  if (info.broadcast) {
+    steps.push({
+      title: 'آدرس پخش = Network OR Wildcard',
+      text: 'Wildcard وارونهٔ ماسک است (صفرها یک و یک‌ها صفر). اگر بیت‌های میزبان را همه ۱ کنیم، آدرس پخش (Broadcast) به دست می‌آید.',
+      rows: [
+        { label: 'Network', value: ipToBinary(info.network) },
+        { label: 'Wildcard', value: ipToBinary(info.wildcard) },
+        { label: 'OR', value: ipToBinary(info.broadcast) },
+        { label: 'Broadcast', value: info.broadcast },
+      ],
+    })
+  }
+  const hostText =
+    info.cidr === 32
+      ? `${hostBits} بیت میزبان یعنی 2^0 = 1 آدرس. در /32 همین یک آدرس خود دستگاه است؛ آدرس شبکه و پخش جداگانه نداریم.`
+      : info.cidr === 31
+        ? `${hostBits} بیت میزبان یعنی 2^1 = 2 آدرس. در /31 (RFC 3021) هر دو آدرس برای دستگاه‌ها استفاده می‌شوند و آدرس پخش جدا نداریم.`
+        : `${hostBits} بیت میزبان یعنی 2^${hostBits} = ${info.totalAddresses.toLocaleString('en-US')} آدرس. دو تای آن‌ها (آدرس شبکه و آدرس پخش) به دستگاهی داده نمی‌شوند، پس ${info.usableHosts.toLocaleString('en-US')} میزبان قابل‌استفاده می‌ماند.`
+  steps.push({
+    title: 'تعداد میزبان‌ها',
+    text: hostText,
+    rows: [
+      { label: 'First host', value: info.firstHost },
+      { label: 'Last host', value: info.lastHost },
+    ],
+  })
+  return steps
+}

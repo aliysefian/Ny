@@ -74,3 +74,58 @@ export function explainConversion(value: bigint, from: Base, to: Base, input: st
   }
   return lines
 }
+
+export interface DivisionRow {
+  dividend: string
+  divisor: number
+  quotient: string
+  remainder: string
+}
+
+export interface ConversionSteps {
+  /** Numbered sentences shown before the table. */
+  lines: string[]
+  /** Repeated-division table (only for small numbers). */
+  division?: { rows: DivisionRow[]; result: string; base: Base }
+  /** Extra tips shown after. */
+  notes: string[]
+}
+
+/** Structured version of explainConversion, so the UI can render the division as a real table. */
+export function explainConversionSteps(value: bigint, from: Base, to: Base, input: string): ConversionSteps {
+  if (from === to) return { lines: ['مبنای ورودی و خروجی یکی است، پس عدد تغییری نمی‌کند.'], notes: [] }
+  const lines: string[] = []
+  const notes: string[] = []
+  let division: ConversionSteps['division']
+  const clean = toLatinDigits(input).replace(/[\s_,]/g, '').toUpperCase().replace(prefixes[from] ?? /$^/, '')
+  if (from !== 10) {
+    if (clean.length <= 16) {
+      const terms = clean.split('').map((ch, i) => `${DIGITS.indexOf(ch)}×${from}^${clean.length - 1 - i}`)
+      lines.push(`ابتدا به دهدهی می‌بریم: هر رقم را در ارزش مکانی‌اش ضرب و جمع می‌کنیم: ${terms.join(' + ')} = ${value.toString(10)}`)
+    } else lines.push(`ابتدا هر رقم را در ارزش مکانی‌اش (توان‌های ${from}) ضرب و جمع می‌کنیم تا دهدهی به دست آید: ${value.toString(10)}`)
+  }
+  if (to !== 10) {
+    if (value === 0n) lines.push('عدد صفر در همهٔ مبناها صفر است.')
+    else {
+      lines.push(`حالا ${value.toString(10)} را مدام بر ${to} تقسیم می‌کنیم و باقی‌مانده‌ها را از آخر به اول می‌خوانیم.`)
+      const rows: DivisionRow[] = []
+      const t = BigInt(to)
+      let d = value
+      while (d > 0n && rows.length <= 12) {
+        rows.push({ dividend: d.toString(10), divisor: to, quotient: (d / t).toString(10), remainder: DIGITS[Number(d % t)]! })
+        d /= t
+      }
+      if (rows.length <= 12) division = { rows, result: value.toString(to).toUpperCase(), base: to }
+      else lines.push('عدد بزرگ است و جدول تقسیم طولانی می‌شود؛ روش همان است.')
+    }
+  }
+  if (from === 2 && (to === 8 || to === 16)) {
+    const group = to === 8 ? 3 : 4
+    notes.push(`نکته: در مبنای ۲ هر ${group} بیت یک رقم مبنای ${to} می‌شود، پس می‌توانی مستقیم گروه‌بندی کنی.`)
+  }
+  if ((from === 8 || from === 16) && to === 2) {
+    const group = from === 8 ? 3 : 4
+    notes.push(`نکته: هر رقم مبنای ${from} دقیقاً ${group} بیت می‌شود، پس می‌توانی رقم‌به‌رقم تبدیل کنی.`)
+  }
+  return { lines, division, notes }
+}

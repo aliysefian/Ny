@@ -2,7 +2,7 @@
 import * as z from 'zod/mini'
 
 export const STORAGE_KEY = 'ny-portal:learning'
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 const id = z.string().check(z.minLength(1), z.maxLength(120))
 const idList = z.array(id).check(z.maxLength(2000))
@@ -28,6 +28,7 @@ export const progressSchema = z.object({
   version: z.literal(SCHEMA_VERSION),
   completedLessons: idList,
   completedVideos: idList,
+  savedLessons: idList,
   savedVideos: idList,
   savedResources: idList,
   savedExercises: idList,
@@ -42,6 +43,7 @@ export const emptyProgress = (): Progress => ({
   version: SCHEMA_VERSION,
   completedLessons: [],
   completedVideos: [],
+  savedLessons: [],
   savedVideos: [],
   savedResources: [],
   savedExercises: [],
@@ -52,6 +54,21 @@ export const emptyProgress = (): Progress => ({
 
 export type ParseResult = { ok: true; data: Progress } | { ok: false; error: string }
 
+/**
+ * Upgrades older stored shapes to the current version, one step at a time.
+ * v1 → v2: adds `savedLessons` (lesson bookmarks).
+ * Returns null for versions newer than this build or otherwise unknown.
+ */
+export function migrate(raw: Record<string, unknown>): Record<string, unknown> | null {
+  let data = raw
+  let version = data.version
+  if (version === 1) {
+    data = { ...data, version: 2, savedLessons: [] }
+    version = 2
+  }
+  return version === SCHEMA_VERSION ? data : null
+}
+
 /** Validates arbitrary JSON text (from LocalStorage or an imported file). */
 export function parseProgress(text: string): ParseResult {
   let raw: unknown
@@ -61,10 +78,9 @@ export function parseProgress(text: string): ParseResult {
     return { ok: false, error: 'این فایل JSON معتبر نیست.' }
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return { ok: false, error: 'ساختار فایل درست نیست.' }
-  if ((raw as { version?: unknown }).version !== SCHEMA_VERSION) {
-    return { ok: false, error: 'نسخهٔ این فایل پشتیبانی نمی‌شود.' }
-  }
-  const result = z.safeParse(progressSchema, raw)
+  const migrated = migrate(raw as Record<string, unknown>)
+  if (!migrated) return { ok: false, error: 'نسخهٔ این فایل پشتیبانی نمی‌شود.' }
+  const result = z.safeParse(progressSchema, migrated)
   if (!result.success) return { ok: false, error: 'اطلاعات داخل فایل کامل یا درست نیست.' }
   return { ok: true, data: result.data }
 }

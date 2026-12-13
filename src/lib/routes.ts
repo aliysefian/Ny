@@ -23,4 +23,5 @@ export const routes = {
   search: (q?: string) => (q ? `/search?q=${encodeURIComponent(q)}` : '/search'),
   myLearning: () => '/my-learning',
   about: () => '/about',
+  help: () => '/help',
 }

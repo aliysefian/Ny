@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Class-based dark mode: the `.dark` class on <html> is set by src/features/theme (and the no-flash script in index.html). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Vazirmatn (SIL OFL 1.1) is self-hosted; see public/fonts/OFL.txt */
 @font-face {
   font-family: 'Vazirmatn';
@@ -9,37 +12,163 @@
   font-display: swap;
 }
 
+/* ----------------------------------------------------------- color schemes */
+/*
+ * Semantic palette. Light values live on :root, dark values on .dark.
+ * Components only ever use the semantic names (bg-surface, text-ink, …) so both
+ * schemes stay in sync. Print always uses the light scheme (see `@media not print`).
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --line-strong: #64748b;
+
+  --primary: #4f46e5;
+  --primary-dark: #3730a3;
+  --primary-soft: #eef2ff;
+  --primary-fg: #ffffff;
+
+  /* Grade accents: 10 indigo, 11 amber, 12 emerald. */
+  --grade-10: #4f46e5;
+  --grade-10-soft: #eef2ff;
+  --grade-10-ink: #3730a3;
+  --grade-11: #d97706;
+  --grade-11-soft: #fef3c7;
+  --grade-11-ink: #92400e;
+  --grade-12: #047857;
+  --grade-12-soft: #d1fae5;
+  --grade-12-ink: #065f46;
+
+  --accent: #f59e0b;
+  --accent-soft: #fef3c7;
+  --accent-ink: #92400e;
+
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --success: #166534;
+  --success-soft: #dcfce7;
+
+  --code-bg: #0f172a;
+  --code-ink: #e2e8f0;
+
+  --inverse: #1e1b4b;
+  --inverse-ink: #ffffff;
+
+  --overlay: rgb(15 23 42 / 0.55);
+  --shadow-raised: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-overlay: 0 12px 40px rgb(15 23 42 / 0.18), 0 2px 8px rgb(15 23 42 / 0.08);
+  --header-bg: rgb(248 250 252 / 0.85);
+}
+
+@media not print {
+  .dark {
+    color-scheme: dark;
+
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-raised: #263448;
+    --ink: #f1f5f9;
+    --muted: #cbd5e1;
+    --line: #334155;
+    --line-strong: #64748b;
+
+    --primary: #818cf8;
+    --primary-dark: #a5b4fc;
+    --primary-soft: #1e2250;
+    --primary-fg: #0f172a;
+
+    --grade-10: #818cf8;
+    --grade-10-soft: #1e2250;
+    --grade-10-ink: #c7d2fe;
+    --grade-11: #fbbf24;
+    --grade-11-soft: #3a2e0f;
+    --grade-11-ink: #fcd34d;
+    --grade-12: #34d399;
+    --grade-12-soft: #0b3d2e;
+    --grade-12-ink: #6ee7b7;
+
+    --accent: #fbbf24;
+    --accent-soft: #3a2e0f;
+    --accent-ink: #fcd34d;
+
+    --danger: #f87171;
+    --danger-soft: #3f1d1d;
+    --success: #4ade80;
+    --success-soft: #163a26;
+
+    --code-bg: #020617;
+    --code-ink: #e2e8f0;
+
+    --inverse: #020617;
+    --inverse-ink: #f1f5f9;
+
+    --overlay: rgb(0 0 0 / 0.7);
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.4);
+    --header-bg: rgb(15 23 42 / 0.82);
+  }
+}
+
 /* ------------------------------------------------------------------ tokens */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  /* Semantic aliases used by callouts and status messages. */
+  --color-info: var(--primary);
+  --color-info-soft: var(--primary-soft);
+  --color-warning: var(--accent);
+  --color-warning-soft: var(--accent-soft);
+  --color-warning-ink: var(--accent-ink);
+  --color-grade-10: var(--grade-10);
+  --color-grade-10-soft: var(--grade-10-soft);
+  --color-grade-10-ink: var(--grade-10-ink);
+  --color-grade-11: var(--grade-11);
+  --color-grade-11-soft: var(--grade-11-soft);
+  --color-grade-11-ink: var(--grade-11-ink);
+  --color-grade-12: var(--grade-12);
+  --color-grade-12-soft: var(--grade-12-soft);
+  --color-grade-12-ink: var(--grade-12-ink);
+  --color-code-bg: var(--code-bg);
+  --color-code-ink: var(--code-ink);
+  --color-inverse: var(--inverse);
+  --color-inverse-ink: var(--inverse-ink);
+  --color-overlay: var(--overlay);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-overlay: var(--shadow-overlay);
+}
+
 @theme {
   --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, 'Segoe UI', Tahoma, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --color-primary: #245b50;
-  --color-primary-dark: #19453c;
-  --color-primary-soft: #e8f0ec;
-  --color-bg: #fafaf7;
-  --color-surface: #ffffff;
-  --color-ink: #202823;
-  --color-muted: #5f6a64;
-  --color-line: #e2e7e3;
-  --color-line-strong: #7d8881;
-  --color-accent: #d6a65c;
-  --color-accent-soft: #f6ecd9;
-  --color-accent-ink: #7a5410;
-  --color-danger: #a8322d;
-  --color-danger-soft: #f8e7e5;
-  --color-success: #1f6b4a;
-  --color-success-soft: #e3f1e9;
-  --color-code-bg: #19211e;
-  --color-code-ink: #e8efe9;
-
-  --radius-xs: 3px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-
-  --shadow-raised: 0 1px 2px rgb(32 40 35 / 0.06);
-  --shadow-overlay: 0 8px 28px rgb(32 40 35 / 0.16);
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration-fast: 120ms;
@@ -63,6 +192,7 @@
     scrollbar-gutter: stable;
     scroll-padding-block-start: 5.5rem;
     -webkit-text-size-adjust: 100%;
+    background: var(--color-bg);
   }
   body {
     margin: 0;
@@ -73,6 +203,7 @@
     line-height: 1.9;
     font-feature-settings: 'kern', 'liga';
     overflow-wrap: anywhere;
+    transition: background-color var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
   }
   h1, h2, h3, h4 {
     font-weight: 700;
@@ -88,7 +219,7 @@
     outline-offset: 2px;
     border-radius: var(--radius-xs);
   }
-  ::selection { background: var(--color-accent-soft); }
+  ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
   button { font: inherit; cursor: pointer; }
   img, svg, video { max-width: 100%; }
   [hidden] { display: none !important; }
@@ -109,11 +240,47 @@
 @layer components {
   .container-page {
     width: 100%;
-    max-width: 72rem;
+    max-width: 80rem;
     margin-inline: auto;
     padding-inline: 1rem;
   }
-  @media (min-width: 768px) { .container-page { padding-inline: 2rem; } }
+  @media (min-width: 768px) { .container-page { padding-inline: 1.5rem; } }
+  @media (min-width: 1280px) { .container-page { padding-inline: 2rem; } }
+  /* Comfortable measure for long Persian reading. */
+  .prose-width { max-width: 48rem; }
+
+  /* Sticky, translucent header. */
+  .site-header {
+    background: var(--header-bg);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  }
+
+  /* Hero backdrop: two soft colour glows + a faint dot grid. Works in both schemes. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(42rem 22rem at 85% -10%, color-mix(in oklab, var(--color-primary) 18%, transparent), transparent 70%),
+      radial-gradient(30rem 18rem at 5% 110%, color-mix(in oklab, var(--color-accent) 16%, transparent), transparent 70%);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(color-mix(in oklab, var(--color-ink) 9%, transparent) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 85%);
+    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.5), transparent 85%);
+  }
 
   /* Editorial section label: small caps-style heading with a rule. */
   .section-label {
@@ -137,22 +304,38 @@
     padding-inline: 0.15em;
   }
 
+  /* Soft card: thin border + hairline shadow, lifts slightly on hover when interactive. */
+  .card {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+  }
+
   .field {
     display: block;
     width: 100%;
     min-height: 2.75rem;
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     padding: 0.4rem 0.75rem;
     font: inherit;
     font-size: var(--text-sm);
     color: var(--color-ink);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
   }
-  .field:focus-visible { outline-offset: 0; border-color: var(--color-primary); }
+  .field:hover { border-color: color-mix(in oklab, var(--color-line-strong) 50%, var(--color-primary)); }
+  .field:focus-visible {
+    outline-offset: 0;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent);
+    outline: none;
+  }
+  .field::placeholder { color: var(--color-muted); }
 
   /* Rendered markdown. */
-  .md { max-width: 44rem; }
+  .md { max-width: 48rem; }
   .md > * + * { margin-block-start: 1rem; }
   .md h2 { font-size: var(--text-xl); margin-block-start: 2rem; }
   .md h3 { font-size: var(--text-lg); margin-block-start: 1.5rem; }
@@ -178,6 +361,7 @@
   .md pre, .code-block {
     background: var(--color-code-bg);
     color: var(--color-code-ink);
+    border: 1px solid color-mix(in oklab, var(--color-code-ink) 12%, transparent);
     border-radius: var(--radius-md);
     padding: 0.9rem 1rem;
     overflow-x: auto;
@@ -193,12 +377,44 @@
   .md-table-wrap { overflow-x: auto; }
   .md a { font-weight: 500; }
   .md img { border-radius: var(--radius-md); }
+
+  /* Educational callouts. Rendered from `> [!نکته]`-style blockquotes (see components/shared/Markdown.tsx)
+     or used directly via <EducationalCallout>. Colour is never the only cue: each has an icon and a title. */
+  .callout {
+    --callout-color: var(--color-info);
+    --callout-bg: var(--color-info-soft);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--callout-color) 35%, transparent);
+    border-inline-start: 4px solid var(--callout-color);
+    border-radius: var(--radius-md);
+    background: var(--callout-bg);
+    padding: 0.85rem 1rem;
+    margin-block: 1.25rem;
+  }
+  .callout > .callout-icon { grid-row: 1; color: var(--callout-color); margin-block-start: 0.35rem; }
+  .callout > .callout-title { grid-row: 1; margin: 0; font-weight: 800; color: var(--color-ink); }
+  .callout > .callout-body { grid-column: 1 / -1; }
+  .callout > .callout-body > * + * { margin-block-start: 0.6rem; }
+  .callout > .callout-body > :first-child { margin-block-start: 0; }
+  .callout-note { --callout-color: var(--color-info); --callout-bg: var(--color-info-soft); }
+  .callout-example { --callout-color: var(--color-grade-12); --callout-bg: var(--color-grade-12-soft); }
+  .callout-warning { --callout-color: var(--color-warning); --callout-bg: var(--color-warning-soft); }
+  .callout-mistake { --callout-color: var(--color-danger); --callout-bg: var(--color-danger-soft); }
+  .callout-exercise { --callout-color: var(--color-primary); --callout-bg: var(--color-surface); }
+  .callout-summary { --callout-color: var(--color-success); --callout-bg: var(--color-success-soft); }
+  .md .callout p { margin: 0; }
+  .md .callout > .callout-body > * + * { margin-block-start: 0.6rem; }
+
+  /* Headings inside lessons get an anchor target offset below the sticky header. */
+  .md :is(h2, h3)[id] { scroll-margin-block-start: 5.5rem; }
 }
 
 /* ------------------------------------------------------------------- print */
 @media print {
   @page { margin: 14mm; }
-  html, body { background: #fff !important; font-size: 12pt; line-height: 1.7; overflow: visible; }
+  html, body { background: #fff !important; color: #000; font-size: 12pt; line-height: 1.7; overflow: visible; }
   .no-print { display: none !important; }
   .print-only { display: block !important; }
   a { color: inherit; text-decoration: none; }

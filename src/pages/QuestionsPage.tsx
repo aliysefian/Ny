@@ -1,14 +1,16 @@
-import { FileQuestion } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { FilterBar, FilterSelect } from '@/components/educational/FilterSelect'
+import { FileQuestion, Search } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
+import { FilterBar, FilterSelect, type FilterChip } from '@/components/educational/FilterSelect'
 import { ItemList, ItemRow } from '@/components/educational/ItemRow'
 import { Section } from '@/components/educational/Section'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { Highlight } from '@/components/shared/Highlight'
 import { MetaLine, DifficultyMark } from '@/components/shared/Meta'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { plainText } from '@/lib/text'
-import { content, flatQuestions, getCourse, GRADES } from '@/content'
+import { content, getCourse, GRADES } from '@/content'
+import { applyQuestionFilters, questionFilterKeys } from '@/features/questions/filter'
 import { difficultyLabels, gradeLabel, questionTypeLabels, termLabels } from '@/lib/labels'
 import { formatNumber, toPersianDigits } from '@/lib/persian'
 import { routes } from '@/lib/routes'
@@ -20,31 +22,34 @@ const entries = (obj: Record<string, string>) => Object.entries(obj).map(([value
 
 export default function QuestionsPage() {
   usePageMeta('بانک سؤالات', 'نمونه سؤال‌های امتحانی و تمرینی هر پایه و پودمان')
-  const { values, set, clear, active } = useFilters(['grade', 'course', 'module', 'type', 'difficulty', 'term'] as const)
+  const { values, set, clear, active } = useFilters(questionFilterKeys)
   const [shown, setShown] = useState(PAGE)
+  const searchId = useId()
+  const answeredId = useId()
   const course = getCourse(values.course)
   const courses = content.courses.filter((c) => !values.grade || String(c.grade) === values.grade)
 
-  const matchesQuestion = (q: { type: string; difficulty: string }) =>
-    (!values.type || q.type === values.type) && (!values.difficulty || q.difficulty === values.difficulty)
-  const sets = useMemo(
-    () =>
-      content.questionSets.filter(
-        (s) =>
-          (!values.grade || String(s.grade) === values.grade) &&
-          (!values.course || s.course === values.course) &&
-          (!values.module || String(s.module) === values.module) &&
-          (!values.term || s.term === values.term) &&
-          s.questions.some(matchesQuestion),
-      ),
+  const { sets, questions } = useMemo(
+    () => applyQuestionFilters(content.questionSets, values),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [values.grade, values.course, values.module, values.term, values.type, values.difficulty],
+    [values.grade, values.course, values.module, values.type, values.difficulty, values.term, values.answered, values.q],
   )
-  const questions = useMemo(
-    () => flatQuestions().filter(({ set: s, question: q }) => sets.includes(s) && matchesQuestion(q)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sets, values.type, values.difficulty],
-  )
+
+  const update = (key: (typeof questionFilterKeys)[number], value: string, reset?: (typeof questionFilterKeys)[number][]) => {
+    set(key, value, reset)
+    setShown(PAGE)
+  }
+
+  const chips: FilterChip[] = [
+    values.q && { key: 'q', label: 'جست‌وجو', value: values.q, onRemove: () => update('q', '') },
+    values.grade && { key: 'grade', label: 'پایه', value: gradeLabel(Number(values.grade)), onRemove: () => update('grade', '', ['course', 'module']) },
+    values.course && course && { key: 'course', label: 'درس', value: course.title, onRemove: () => update('course', '', ['module']) },
+    values.module && { key: 'module', label: 'پودمان', value: toPersianDigits(values.module), onRemove: () => update('module', '') },
+    values.type && { key: 'type', label: 'نوع سؤال', value: questionTypeLabels[values.type as keyof typeof questionTypeLabels] ?? values.type, onRemove: () => update('type', '') },
+    values.difficulty && { key: 'difficulty', label: 'سطح', value: difficultyLabels[values.difficulty as keyof typeof difficultyLabels] ?? values.difficulty, onRemove: () => update('difficulty', '') },
+    values.term && { key: 'term', label: 'نوبت', value: termLabels[values.term as keyof typeof termLabels] ?? values.term, onRemove: () => update('term', '') },
+    values.answered && { key: 'answered', label: 'پاسخ‌نامه', value: 'دارد', onRemove: () => update('answered', '') },
+  ].filter((c): c is FilterChip => Boolean(c))
 
   return (
     <>
@@ -54,14 +59,58 @@ export default function QuestionsPage() {
           <EmptyState icon={FileQuestion} title="هنوز سؤالی اضافه نشده است">نمونه سؤال‌ها به‌زودی اینجا قرار می‌گیرند.</EmptyState>
         ) : (
           <>
-            <FilterBar active={active} onReset={() => { clear(); setShown(PAGE) }}>
-              <FilterSelect label="پایهٔ تحصیلی" value={values.grade} onChange={(v) => { set('grade', v, ['course', 'module']); setShown(PAGE) }} options={GRADES.map((g) => ({ value: String(g), label: gradeLabel(g) }))} />
-              <FilterSelect label="درس" value={values.course} onChange={(v) => { set('course', v, ['module']); setShown(PAGE) }} options={courses.map((c) => ({ value: c.id, label: c.title }))} />
-              <FilterSelect label="پودمان" value={values.module} disabled={!course} onChange={(v) => { set('module', v); setShown(PAGE) }} options={(course?.modules ?? []).map((m) => ({ value: String(m.number), label: `پودمان ${toPersianDigits(m.number)}` }))} />
-              <FilterSelect label="نوع سؤال" value={values.type} onChange={(v) => { set('type', v); setShown(PAGE) }} options={entries(questionTypeLabels)} />
-              <FilterSelect label="سطح دشواری" value={values.difficulty} onChange={(v) => { set('difficulty', v); setShown(PAGE) }} options={entries(difficultyLabels)} />
-              <FilterSelect label="نوبت امتحانی" value={values.term} onChange={(v) => { set('term', v); setShown(PAGE) }} options={entries(termLabels)} />
+            <FilterBar
+              active={active}
+              activeCount={chips.length}
+              chips={chips}
+              onReset={() => {
+                clear()
+                setShown(PAGE)
+              }}
+              search={
+                <div>
+                  <label htmlFor={searchId} className="mb-1 block text-sm font-bold">
+                    جست‌وجو در متن سؤال‌ها
+                  </label>
+                  <div className="relative">
+                    <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-5 text-muted" />
+                    <input
+                      id={searchId}
+                      type="search"
+                      className="field ps-10"
+                      placeholder="مثلاً: ماسک، تگ، مبنای ۲"
+                      value={values.q}
+                      onChange={(e) => update('q', e.target.value)}
+                      autoComplete="off"
+                    />
+                  </div>
+                </div>
+              }
+              extra={
+                <label htmlFor={answeredId} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold">
+                  <input id={answeredId} type="checkbox" className="size-5 accent-primary" checked={Boolean(values.answered)} onChange={(e) => update('answered', e.target.checked ? '1' : '')} />
+                  فقط سؤال‌های دارای پاسخ‌نامه
+                </label>
+              }
+            >
+              <FilterSelect label="پایهٔ تحصیلی" value={values.grade} onChange={(v) => update('grade', v, ['course', 'module'])} options={GRADES.map((g) => ({ value: String(g), label: gradeLabel(g) }))} />
+              <FilterSelect label="درس" value={values.course} onChange={(v) => update('course', v, ['module'])} options={courses.map((c) => ({ value: c.id, label: c.title }))} />
+              <FilterSelect label="پودمان" value={values.module} disabled={!course} onChange={(v) => update('module', v)} options={(course?.modules ?? []).map((m) => ({ value: String(m.number), label: `پودمان ${toPersianDigits(m.number)}` }))} />
+              <FilterSelect label="نوع سؤال" value={values.type} onChange={(v) => update('type', v)} options={entries(questionTypeLabels)} />
+              <FilterSelect label="سطح دشواری" value={values.difficulty} onChange={(v) => update('difficulty', v)} options={entries(difficultyLabels)} />
+              <FilterSelect label="نوبت امتحانی" value={values.term} onChange={(v) => update('term', v)} options={entries(termLabels)} />
             </FilterBar>
+
+            <p role="status" className="mb-8 text-sm text-muted">
+              {questions.length ? (
+                <>
+                  <strong className="text-ink">{toPersianDigits(questions.length)} سؤال</strong> در <strong className="text-ink">{toPersianDigits(sets.length)} مجموعه</strong>
+                  {active && ' با این فیلترها'}
+                </>
+              ) : (
+                'سؤالی با این فیلترها پیدا نشد.'
+              )}
+            </p>
 
             <div className="space-y-12">
               <Section title={`مجموعه سؤال‌ها (${toPersianDigits(sets.length)})`} id="sets">
@@ -84,7 +133,11 @@ export default function QuestionsPage() {
                         <ItemRow
                           key={`${s.id}/${q.id}`}
                           to={routes.question(s.id, q.id)}
-                          title={<span className="font-medium">{plainText(q.text).slice(0, 140)}</span>}
+                          title={
+                            <span className="font-medium">
+                              <Highlight text={plainText(q.text).slice(0, 140)} query={values.q} />
+                            </span>
+                          }
                           meta={<MetaLine items={[s.title, questionTypeLabels[q.type], <DifficultyMark key="d" level={q.difficulty} />, q.score !== undefined && `نمره: ${formatNumber(q.score)}`]} />}
                         />
                       ))}

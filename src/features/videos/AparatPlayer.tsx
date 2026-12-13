@@ -37,7 +37,7 @@ export function AparatPlayer({ aparat, title, thumbnail }: { aparat: string; tit
             aria-label={`پخش ویدیو: ${title}`}
           >
             <VideoPoster title={title} thumbnail={thumbnail ? asset(thumbnail) : undefined} className="absolute inset-0" />
-            <span className="relative grid size-16 place-items-center rounded-full bg-primary text-white shadow-[var(--shadow-overlay)] group-hover:bg-primary-dark">
+            <span className="relative grid size-16 place-items-center rounded-full bg-primary text-primary-fg shadow-overlay group-hover:bg-primary-dark">
               <Play aria-hidden className="size-7 ms-[-3px]" fill="currentColor" />
             </span>
           </button>

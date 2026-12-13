@@ -5,8 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>آموزش کامپیوتر با ناهید یوسفیان</title>
     <meta name="description" content="درس‌های هنرستان، فیلم‌های آموزشی، تمرین‌های عملی، نمونه سؤال و ابزارهای کاربردی برای هنرجویان رشتهٔ کامپیوتر." />
-    <meta name="theme-color" content="#245B50" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the saved/OS colour scheme before first paint so there is no flash. Mirrors src/features/theme/theme.ts.
+      (function () {
+        try {
+          var t = localStorage.getItem('ny-portal:theme');
+          // Light is the default for new visitors; "system" only when chosen explicitly.
+          var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var el = document.documentElement;
+          el.classList.toggle('dark', dark);
+          el.style.colorScheme = dark ? 'dark' : 'light';
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', dark ? '#0f172a' : '#f8fafc');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />

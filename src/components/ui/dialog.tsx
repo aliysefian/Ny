@@ -17,10 +17,10 @@ export function DialogContent({
 }: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/45" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          'fixed z-50 bg-surface shadow-[var(--shadow-overlay)] focus:outline-none',
+          'fixed z-50 border border-line bg-surface shadow-overlay focus:outline-none',
           className,
         )}
         {...props}

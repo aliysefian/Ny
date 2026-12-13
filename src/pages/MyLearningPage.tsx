@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { MetaLine } from '@/components/shared/Meta'
 import { PageHeader } from '@/components/shared/PageHeader'
-import { getExercise, getLesson, getQuiz, getResource, getVideo, pick } from '@/content'
+import { content, coursesOfGrade, getExercise, getLesson, getQuiz, getResource, getVideo, GRADES, pick } from '@/content'
+import { Progress } from '@/components/ui/progress'
+import { courseProgress, gradeProgress } from '@/features/courses/progress'
+import { gradeLabel } from '@/lib/labels'
 import { learning, useLearning } from '@/features/learning-progress/store'
 import { resolveRecent } from '@/features/learning-progress/resolve'
 import { formatPersianDate, toPersianDigits } from '@/lib/persian'
@@ -24,6 +27,7 @@ export default function MyLearningPage() {
 
   const recent = progress.recent.map((r) => ({ r, resolved: resolveRecent(r) })).filter((x) => x.resolved).slice(0, 6)
   const lessons = pick(progress.completedLessons, getLesson)
+  const savedLessons = pick(progress.savedLessons, getLesson)
   const videos = pick(progress.savedVideos, getVideo)
   const resources = pick(progress.savedResources, getResource)
   const exercises = pick(progress.savedExercises, getExercise)
@@ -61,6 +65,37 @@ export default function MyLearningPage() {
           {recovered && <p role="status" className="rounded-md border-s-4 border-danger bg-danger-soft p-4">اطلاعات ذخیره‌شدهٔ قبلی خراب بود و از نو شروع شد.</p>}
         </div>
 
+        {content.lessons.length > 0 && (
+          <Section title="پیشرفت درس‌ها" id="progress">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {GRADES.map((g) => {
+                const gp = gradeProgress(g, progress)
+                const courses = coursesOfGrade(g).map((c) => ({ c, p: courseProgress(c.id, progress) })).filter((x) => x.p.total > 0)
+                return (
+                  <section key={g} aria-labelledby={`progress-${g}`} className="card min-w-0 p-4">
+                    <h3 id={`progress-${g}`} className="flex items-center justify-between font-extrabold">
+                      <Link to={routes.grade(g)} className="text-ink no-underline hover:text-primary-dark">{gradeLabel(g)}</Link>
+                      <span className="text-sm font-medium text-muted">{toPersianDigits(gp.done)} از {toPersianDigits(gp.total)}</span>
+                    </h3>
+                    <Progress value={gp.percent} label={`پیشرفت ${gradeLabel(g)}`} className="mt-2" />
+                    {courses.length > 0 && (
+                      <ul className="mt-3 space-y-1.5 text-sm">
+                        {courses.map(({ c, p }) => (
+                          <li key={c.id} className="flex items-center justify-between gap-2">
+                            <Link to={routes.course(g, c.id)} className="min-w-0 truncate text-ink no-underline hover:text-primary-dark">{c.title}</Link>
+                            <span className="shrink-0 text-muted">{toPersianDigits(p.done)}/{toPersianDigits(p.total)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                )
+              })}
+            </div>
+            <p className="mt-3 text-sm text-muted">پیشرفت از روی درس‌نامه‌هایی که «خواندم» زده‌ای حساب می‌شود؛ عدد ساختگی ندارد.</p>
+          </Section>
+        )}
+
         <Section title="ادامه یادگیری" id="continue">
           {recent.length ? (
             <ul className="divide-y divide-line border-y border-line">
@@ -76,13 +111,14 @@ export default function MyLearningPage() {
 
         <div className="grid gap-12 lg:grid-cols-2">
           <Section title="ذخیره‌شده‌ها" id="saved">
-            {videos.length + resources.length + exercises.length ? (
+            {savedLessons.length + videos.length + resources.length + exercises.length ? (
               <ul className="divide-y divide-line border-y border-line">
+                {savedLessons.map((l) => <li key={l.id} className="py-3"><Link to={routes.module(l.grade, l.course, l.module, l.id)} className="font-bold">{l.title}</Link><MetaLine items={['درس‌نامه']} /></li>)}
                 {videos.map((v) => <li key={v.id} className="py-3"><Link to={routes.video(v.id)} className="font-bold">{v.title}</Link><MetaLine items={['ویدیو']} /></li>)}
                 {exercises.map((e) => <li key={e.id} className="py-3"><Link to={routes.exercise(e.id)} className="font-bold">{e.title}</Link><MetaLine items={['تمرین']} /></li>)}
                 {resources.map((r) => <li key={r.id} className="py-3"><Link to={routes.resources()} className="font-bold">{r.title}</Link><MetaLine items={['منبع']} /></li>)}
               </ul>
-            ) : <Empty>با دکمهٔ «ذخیره» در صفحهٔ ویدیوها، تمرین‌ها و منابع، آن‌ها را اینجا نگه دار.</Empty>}
+            ) : <Empty>با دکمهٔ «ذخیره» در صفحهٔ درس‌نامه‌ها، ویدیوها، تمرین‌ها و منابع، آن‌ها را اینجا نگه دار.</Empty>}
           </Section>
           <Section title="درس‌های خوانده‌شده" id="done">
             {lessons.length ? (

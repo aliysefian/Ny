@@ -114,6 +114,10 @@ export const lessonSchema = z
     difficulty: difficultySchema.default('beginner'),
     estimatedMinutes: z.number().int().positive().optional(),
     objectives: z.array(z.string().min(1)).default([]),
+    /** Plain-text prior knowledge («پیش‌نیازها»), shown before the lesson body. */
+    prerequisites: z.array(z.string().min(1)).default([]),
+    /** Short recap shown at the end as «آنچه یاد گرفتیم» (markdown allowed). */
+    summary: z.string().optional(),
     updated: isoDate.optional(),
     videos: z.array(idSchema).default([]),
     exercises: z.array(idSchema).default([]),

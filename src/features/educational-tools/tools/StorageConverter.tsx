@@ -1,4 +1,6 @@
+import { RotateCcw } from 'lucide-react'
 import { useId, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { convertStorage, formatQuantity, parseQuantity, storageUnits } from '../lib/storage-units'
 import { cn } from '@/lib/utils'
 
@@ -36,6 +38,16 @@ export default function StorageConverter() {
               ))}
             </select>
           </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setValue('500')
+              setUnit('GB')
+            }}
+          >
+            <RotateCcw aria-hidden /> بازنشانی
+          </Button>
         </div>
         <div aria-live="polite">
           <h2 className="mb-2 text-lg font-bold">برابر است با</h2>

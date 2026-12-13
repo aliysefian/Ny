@@ -1,16 +1,28 @@
+import { RotateCcw } from 'lucide-react'
 import { useId, useState } from 'react'
-import { baseNames, convertNumber, explainConversion, type Base } from '../lib/number-systems'
+import { Button } from '@/components/ui/button'
+import { baseNames, convertNumber, explainConversionSteps, type Base } from '../lib/number-systems'
+import { toPersianDigits } from '@/lib/persian'
 import { cn } from '@/lib/utils'
 
 const bases: Base[] = [2, 8, 10, 16]
 const placeholders: Record<Base, string> = { 2: '1011', 8: '13', 10: '11', 16: 'B' }
+const DEFAULT = { base: 10 as Base, input: '13', target: 2 as Base }
 
 export default function NumberConverter() {
-  const [base, setBase] = useState<Base>(10)
-  const [input, setInput] = useState('13')
-  const [target, setTarget] = useState<Base>(2)
+  const [base, setBase] = useState<Base>(DEFAULT.base)
+  const [input, setInput] = useState(DEFAULT.input)
+  const [target, setTarget] = useState<Base>(DEFAULT.target)
   const id = useId()
   const result = input.trim() ? convertNumber(input, base) : null
+  const effectiveTarget = target === base ? bases.find((b) => b !== base)! : target
+  const steps = result?.ok ? explainConversionSteps(result.value, base, effectiveTarget, input) : null
+
+  const reset = () => {
+    setBase(DEFAULT.base)
+    setInput(DEFAULT.input)
+    setTarget(DEFAULT.target)
+  }
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -53,11 +65,14 @@ export default function NumberConverter() {
             {result?.ok === false ? `⚠ ${result.error}` : 'رقم‌های فارسی هم قبول است. مثلاً ۲۵ یا 1A.'}
           </p>
         </div>
+        <Button variant="secondary" size="sm" onClick={reset}>
+          <RotateCcw aria-hidden /> بازنشانی
+        </Button>
       </div>
 
       <div aria-live="polite">
         <h2 className="mb-2 text-lg font-bold">نتیجه</h2>
-        {result?.ok ? (
+        {result?.ok && steps ? (
           <>
             <dl className="divide-y divide-line rounded-md border border-line bg-surface">
               {bases.map((b) => (
@@ -71,20 +86,54 @@ export default function NumberConverter() {
               <label htmlFor={`${id}-target`} className="mb-1 block font-bold">
                 روش حل برای تبدیل به
               </label>
-              <select id={`${id}-target`} className="field mb-3" value={target} onChange={(e) => setTarget(Number(e.target.value) as Base)}>
+              <select id={`${id}-target`} className="field mb-3" value={effectiveTarget} onChange={(e) => setTarget(Number(e.target.value) as Base)}>
                 {bases.filter((b) => b !== base).map((b) => (
                   <option key={b} value={b}>
                     {baseNames[b]}
                   </option>
                 ))}
               </select>
-              <ol className="space-y-1 rounded-md bg-primary-soft p-4 text-sm leading-7">
-                {explainConversion(result.value, base, target === base ? bases.find((b) => b !== base)! : target, input).map((line, i) => (
-                  <li key={i} dir="auto" className="[unicode-bidi:plaintext]">
-                    {line}
-                  </li>
+              <div className="rounded-md bg-primary-soft p-4 text-sm leading-7">
+                <ol className="list-decimal space-y-1 ps-5 marker:font-bold marker:text-primary">
+                  {steps.lines.map((line, i) => (
+                    <li key={i} dir="auto" className="[unicode-bidi:plaintext]">
+                      {line}
+                    </li>
+                  ))}
+                </ol>
+                {steps.division && (
+                  <div className="mt-3 overflow-x-auto">
+                    <table dir="ltr" className="w-full border-collapse bg-surface text-center font-mono text-sm">
+                      <caption className="sr-only">جدول تقسیم‌های متوالی بر {steps.division.base}</caption>
+                      <thead>
+                        <tr className="bg-primary-soft">
+                          <th scope="col" className="border border-line p-2">تقسیم</th>
+                          <th scope="col" className="border border-line p-2">خارج‌قسمت</th>
+                          <th scope="col" className="border border-line p-2">باقی‌مانده</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {steps.division.rows.map((r, i) => (
+                          <tr key={i}>
+                            <td className="border border-line p-2">{r.dividend} ÷ {r.divisor}</td>
+                            <td className="border border-line p-2">{r.quotient}</td>
+                            <td className="border border-line p-2 font-bold">{r.remainder}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <p dir="auto" className="mt-2 [unicode-bidi:plaintext]">
+                      باقی‌مانده‌ها را از پایین به بالا می‌خوانیم: <strong className="ltr font-mono">{steps.division.result}</strong>
+                      <span className="text-muted"> (مبنای {toPersianDigits(steps.division.base)})</span>
+                    </p>
+                  </div>
+                )}
+                {steps.notes.map((n) => (
+                  <p key={n} dir="auto" className="mt-2 [unicode-bidi:plaintext] text-muted">
+                    {n}
+                  </p>
                 ))}
-              </ol>
+              </div>
             </div>
           </>
         ) : (

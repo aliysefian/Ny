@@ -1,4 +1,7 @@
+import { RotateCcw } from 'lucide-react'
 import { useId, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { toPersianDigits } from '@/lib/persian'
 import { evaluateGate, gates, truthTable, type Gate } from '../lib/logic-gates'
 import { cn } from '@/lib/utils'
 
@@ -11,7 +14,7 @@ function GateSymbol({ gate, a, b, out }: { gate: Gate; a: boolean; b: boolean; o
         ? 'M30 10 L90 40 L30 70 Z'
         : 'M30 10 Q70 10 100 40 Q70 70 30 70 Q50 40 30 10 Z'
   const outX = gate === 'NOT' ? 90 : gate === 'AND' || gate === 'NAND' ? 100 : 100
-  const wire = (on: boolean) => ({ stroke: on ? '#245b50' : '#7d8881', strokeWidth: on ? 4 : 2.5, strokeDasharray: on ? undefined : '5 4' })
+  const wire = (on: boolean) => ({ stroke: on ? 'var(--color-primary)' : 'var(--color-line-strong)', strokeWidth: on ? 4 : 2.5, strokeDasharray: on ? undefined : '5 4' })
   return (
     <svg viewBox="0 0 200 80" className="h-28 w-full max-w-sm" style={{ direction: 'ltr' }} role="img" aria-label={`گیت ${gate} با ورودی A=${a ? 1 : 0}${gate === 'NOT' ? '' : ` و B=${b ? 1 : 0}`} و خروجی ${out ? 1 : 0}`}>
       {gate === 'NOT' ? (
@@ -22,13 +25,13 @@ function GateSymbol({ gate, a, b, out }: { gate: Gate; a: boolean; b: boolean; o
           <line x1="5" y1="55" x2="32" y2="55" {...wire(b)} />
         </>
       )}
-      <path d={body} fill="#e8f0ec" stroke="#19453c" strokeWidth="3" strokeLinejoin="round" />
-      {gate === 'XOR' && <path d="M22 10 Q42 40 22 70" fill="none" stroke="#19453c" strokeWidth="3" />}
-      {inverted && <circle cx={outX + 6} cy="40" r="6" fill="#fff" stroke="#19453c" strokeWidth="3" />}
+      <path d={body} fill="var(--color-primary-soft)" stroke="var(--color-primary-dark)" strokeWidth="3" strokeLinejoin="round" />
+      {gate === 'XOR' && <path d="M22 10 Q42 40 22 70" fill="none" stroke="var(--color-primary-dark)" strokeWidth="3" />}
+      {inverted && <circle cx={outX + 6} cy="40" r="6" fill="var(--color-surface)" stroke="var(--color-primary-dark)" strokeWidth="3" />}
       <line x1={outX + (inverted ? 12 : 0)} y1="40" x2="195" y2="40" {...wire(out)} />
-      <text x="5" y="15" fontSize="12" fill="#5f6a64">A</text>
-      {gate !== 'NOT' && <text x="5" y="75" fontSize="12" fill="#5f6a64">B</text>}
-      <text x="180" y="32" fontSize="12" fill="#5f6a64">Q</text>
+      <text x="5" y="15" fontSize="12" fill="var(--color-muted)">A</text>
+      {gate !== 'NOT' && <text x="5" y="75" fontSize="12" fill="var(--color-muted)">B</text>}
+      <text x="180" y="32" fontSize="12" fill="var(--color-muted)">Q</text>
     </svg>
   )
 }
@@ -40,7 +43,7 @@ function BitToggle({ label, value, onChange }: { label: string; value: boolean; 
       role="switch"
       aria-checked={value}
       onClick={() => onChange(!value)}
-      className={cn('flex min-h-14 items-center gap-3 rounded-md border-2 px-4 text-start', value ? 'border-primary bg-primary text-white' : 'border-line-strong bg-surface')}
+      className={cn('flex min-h-14 items-center gap-3 rounded-md border-2 px-4 text-start', value ? 'border-primary bg-primary text-primary-fg' : 'border-line-strong bg-surface')}
     >
       <span className="font-bold">ورودی {label}</span>
       <span className="ltr ms-auto font-mono text-2xl font-bold">{value ? 1 : 0}</span>
@@ -57,11 +60,23 @@ export default function LogicGates() {
   const info = gates.find((g) => g.id === gate)!
   const out = evaluateGate(gate, a, b)
   const table = truthTable(gate)
+  const bit = (v: boolean) => toPersianDigits(v ? 1 : 0)
+  const sentence =
+    info.inputs === 1
+      ? `وقتی A=${bit(a)} است، خروجی گیت ${gate} برابر ${bit(out)} (${out ? 'روشن' : 'خاموش'}) است.`
+      : `وقتی A=${bit(a)} و B=${bit(b)} است، خروجی گیت ${gate} برابر ${bit(out)} (${out ? 'روشن' : 'خاموش'}) است.`
+  const reset = () => {
+    setGate('AND')
+    setA(false)
+    setB(false)
+  }
 
   return (
     <div className="space-y-6">
       <fieldset>
-        <legend className="mb-2 font-bold">گیت را انتخاب کن</legend>
+        <legend className="mb-2 flex w-full items-center justify-between gap-3 font-bold">
+          گیت را انتخاب کن
+        </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {gates.map((g) => (
             <label
@@ -82,12 +97,18 @@ export default function LogicGates() {
         <div className="space-y-3">
           <BitToggle label="A" value={a} onChange={setA} />
           {info.inputs === 2 && <BitToggle label="B" value={b} onChange={setB} />}
-          <div aria-live="polite" className={cn('flex min-h-14 items-center justify-between rounded-md border-2 px-4', out ? 'border-primary-dark bg-primary-soft' : 'border-line-strong bg-surface')}>
-            <span className="font-bold">خروجی</span>
-            <span className="ltr font-mono text-2xl font-bold">
-              {out ? 1 : 0} <span className="font-sans text-base font-medium">({out ? 'روشن' : 'خاموش'})</span>
-            </span>
+          <div aria-live="polite" className={cn('rounded-md border-2 px-4 py-3', out ? 'border-primary-dark bg-primary-soft' : 'border-line-strong bg-surface')}>
+            <div className="flex min-h-8 items-center justify-between">
+              <span className="font-bold">خروجی</span>
+              <span className="ltr font-mono text-2xl font-bold">
+                {out ? 1 : 0} <span className="font-sans text-base font-medium">({out ? 'روشن' : 'خاموش'})</span>
+              </span>
+            </div>
+            <p className="mt-1 text-[0.95rem] leading-7 text-muted">{sentence}</p>
           </div>
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <RotateCcw aria-hidden /> بازنشانی
+          </Button>
           <GateSymbol gate={gate} a={a} b={b} out={out} />
         </div>
         <div>

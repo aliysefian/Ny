@@ -63,6 +63,16 @@ describe('imported progress validation', () => {
     expect(parseProgress(JSON.stringify({ ...emptyProgress(), completedLessons: [1, 2] })).ok).toBe(false)
     expect(parseProgress(JSON.stringify({ ...emptyProgress(), exerciseSteps: { a: [-1] } })).ok).toBe(false)
   })
+  it('migrates a version-1 file by adding lesson bookmarks', () => {
+    const { version: _v, savedLessons: _s, ...v1 } = emptyProgress()
+    const r = parseProgress(JSON.stringify({ ...v1, version: 1, completedLessons: ['a'] }))
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.data.version).toBe(2)
+      expect(r.data.savedLessons).toEqual([])
+      expect(r.data.completedLessons).toEqual(['a'])
+    }
+  })
   it('does not overwrite existing progress when the import is invalid', () => {
     learning.toggleLesson('keep')
     const r = learning.importJson('{"version":1}')

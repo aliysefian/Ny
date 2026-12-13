@@ -9,7 +9,7 @@ import {
   type RecentItem,
 } from './schema'
 
-export type SavedKind = 'savedVideos' | 'savedResources' | 'savedExercises'
+export type SavedKind = 'savedLessons' | 'savedVideos' | 'savedResources' | 'savedExercises'
 
 interface Snapshot {
   progress: Progress

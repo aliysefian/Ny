@@ -80,6 +80,69 @@ test.describe('accessibility (axe, WCAG 2.2 AA rules)', () => {
   })
 })
 
+test.describe('dark mode', () => {
+  test.use({ colorScheme: 'dark' })
+
+  test('new visitors get light mode; the toggle cycles and the choice persists across reloads', async ({ page }) => {
+    const c = watchConsole(page)
+    await page.goto('/')
+    const html = page.locator('html')
+    // OS prefers dark here, but the site defaults to light until the student chooses.
+    await expect(html).not.toHaveClass(/dark/)
+    await expect(html).toHaveCSS('color-scheme', 'light')
+    const toggle = page.getByRole('button', { name: /حالت نمایش/ })
+    await expect(toggle).toHaveAttribute('data-theme-preference', 'light')
+    await toggle.click() // light → dark
+    await expect(toggle).toHaveAttribute('data-theme-preference', 'dark')
+    await expect(html).toHaveClass(/dark/)
+    await page.reload()
+    await expect(html).toHaveClass(/dark/)
+    expect(await page.evaluate(() => localStorage.getItem('ny-portal:theme'))).toBe('dark')
+    await toggle.click() // dark → system (OS is dark here)
+    await expect(toggle).toHaveAttribute('data-theme-preference', 'system')
+    await expect(html).toHaveClass(/dark/)
+    expect(await page.evaluate(() => localStorage.getItem('ny-portal:theme'))).toBe('system')
+    await toggle.click() // system → light
+    await expect(html).not.toHaveClass(/dark/)
+    c.expectClean()
+  })
+
+  test('no flash: the dark class is present before React renders', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ny-portal:theme', 'dark'))
+    await page.goto('/', { waitUntil: 'commit' })
+    await expect(page.locator('html')).toHaveClass(/dark/)
+  })
+
+  for (const route of routes) {
+    test(`no axe violations on ${route} in dark mode`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('ny-portal:theme', 'dark'))
+      await page.goto(route)
+      await page.waitForLoadState('networkidle')
+      await expect(page.locator('html')).toHaveClass(/dark/)
+      await expect(page.locator('h1').first()).toBeVisible()
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+    })
+  }
+  test('quiz in progress, revealed answers and open search have no violations in dark mode', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ny-portal:theme', 'dark'))
+    await page.goto('/#/quizzes/html-css-quiz')
+    await page.getByRole('button', { name: 'شروع آزمون' }).click()
+    await page.getByRole('radio').first().check()
+    let results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
+    expect(results.violations).toEqual([])
+    await page.goto('/#/questions/html-css-questions')
+    await page.getByRole('button', { name: 'نمایش پاسخ' }).first().click()
+    results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
+    expect(results.violations).toEqual([])
+    await page.keyboard.press('Control+k')
+    await page.getByRole('combobox').fill('ip')
+    await expect(page.getByRole('option').first()).toBeVisible()
+    results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
+    expect(results.violations).toEqual([])
+  })
+})
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true })
   test('menu opens, is keyboard accessible, navigates and closes', async ({ page }) => {
@@ -119,7 +182,7 @@ test.describe('repository sub-path deployment', () => {
   test('assets, fonts, routes, downloads and refresh work under /learn-site/', async ({ page }) => {
     const c = watchConsole(page)
     await page.goto('/learn-site/')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('آموزش کامپیوتر')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('کامپیوتر را یاد بگیر')
     const fontOk = await page.evaluate(async () => {
       await document.fonts.ready
       return [...document.fonts].some((f) => f.family.includes('Vazirmatn') && f.status === 'loaded')
@@ -172,8 +235,9 @@ test.describe('visual stability and security', () => {
 })
 
 test.describe('screenshots', () => {
-  const shot = (name: string, route: string, viewport: { width: number; height: number }, full = true) =>
+  const shot = (name: string, route: string, viewport: { width: number; height: number }, full = true, scheme: 'light' | 'dark' = 'light') =>
     test(`capture ${name}`, async ({ page }) => {
+      if (scheme === 'dark') await page.addInitScript(() => localStorage.setItem('ny-portal:theme', 'dark'))
       await page.setViewportSize(viewport)
       await page.goto(route)
       await page.waitForLoadState('networkidle')
@@ -196,6 +260,10 @@ test.describe('screenshots', () => {
   shot('tools-playground-desktop', '/#/tools/html-playground', desktop)
   shot('my-learning-desktop', '/#/my-learning', desktop)
   shot('home-mobile', '/', mobile)
+  shot('home-mobile-dark', '/', mobile, true, 'dark')
+  shot('home-desktop-dark', '/', desktop, true, 'dark')
+  shot('lesson-desktop-dark', '/#/courses/12/network-hardware/1/ipv4-subnet-basics', desktop, true, 'dark')
+  shot('tools-logic-desktop-dark', '/#/tools/logic-gates', desktop, true, 'dark')
   shot('course-mobile', '/#/courses/10/basic-technical-knowledge', mobile)
   shot('lesson-mobile', '/#/courses/10/basic-technical-knowledge/3/binary-numbers', mobile)
   shot('questions-mobile', '/#/questions', mobile)
@@ -203,7 +271,7 @@ test.describe('screenshots', () => {
 
   test('capture quiz in progress and results', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/#/quizzes/number-systems-quiz')
+    await page.goto('/#/quizzes/number-systems-quiz?mode=exam')
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     await page.getByRole('radio').first().check()
     await page.screenshot({ path: 'docs/screenshots/quiz-running-desktop.png' })

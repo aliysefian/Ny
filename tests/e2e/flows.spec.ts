@@ -7,7 +7,7 @@ test.describe('desktop', () => {
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('آموزش کامپیوتر')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('کامپیوتر را یاد بگیر')
     await expect(page).toHaveTitle(/آموزش کامپیوتر با ناهید یوسفیان/)
     const nav = page.getByRole('navigation', { name: 'منوی اصلی' })
     await nav.getByRole('link', { name: 'درس‌ها' }).click()
@@ -75,9 +75,9 @@ test.describe('desktop', () => {
     await expect(page.locator('pre').first()).toContainText('net user')
   })
 
-  test('quiz: answer, confirm, see results and review, retry', async ({ page }) => {
+  test('quiz (exam mode): answer, confirm, see results and review, retry', async ({ page }) => {
     const c = watchConsole(page)
-    await page.goto('/#/quizzes/html-css-quiz')
+    await page.goto('/#/quizzes/html-css-quiz?mode=exam')
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     for (let i = 0; i < 8; i++) {
       await page.getByRole('radio').nth(1).check() // second option / "false"
@@ -95,8 +95,8 @@ test.describe('desktop', () => {
     c.expectClean()
   })
 
-  test('timed quiz shows a countdown', async ({ page }) => {
-    await page.goto('/#/quizzes/ipv4-quiz')
+  test('timed quiz shows a countdown in exam mode', async ({ page }) => {
+    await page.goto('/#/quizzes/ipv4-quiz?mode=exam')
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     await expect(page.getByText('زمان باقی‌مانده')).toBeVisible()
     await expect(page.locator('bdi').first()).toContainText('۰۹:')
@@ -201,5 +201,154 @@ test.describe('keyboard and dialogs', () => {
     await expect(page.getByRole('term').filter({ hasText: 'دهدهی' }).locator('xpath=following-sibling::dd')).toHaveText('11')
     await input.fill('12')
     await expect(page.getByText('«2» در مبنای 2 مجاز نیست')).toBeVisible()
+  })
+})
+
+test.describe('lesson workspace', () => {
+  test('callouts, copyable code, table of contents and lesson bookmark', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('/#/courses/12/network-hardware/1/ipv4-subnet-basics')
+    await expect(page.getByRole('heading', { level: 1, name: 'آدرس IPv4 و ماسک زیرشبکه' })).toBeVisible()
+
+    // callouts rendered from `[!…]` blockquotes
+    await expect(page.getByRole('complementary', { name: 'اشتباه رایج' })).toBeVisible()
+    await expect(page.getByRole('complementary', { name: 'آنچه یاد گرفتیم' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'پیش‌نیازها' })).toBeVisible()
+
+    // copy button on a code block
+    await page.getByRole('button', { name: /کپی کد/ }).first().click()
+    await expect(page.getByRole('status').filter({ hasText: 'کد کپی شد' })).toBeAttached()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('192.168.1.10')
+
+    // table of contents: anchor scrolls + focuses the heading without changing the route
+    const toc = page.getByRole('navigation', { name: 'فهرست این صفحه' }).first()
+    await expect(toc).toBeVisible()
+    await toc.getByRole('link', { name: 'محاسبهٔ آدرس‌ها' }).click()
+    await expect(page.getByRole('heading', { level: 2, name: 'محاسبهٔ آدرس‌ها' })).toBeFocused()
+    expect(page.url()).toContain('/ipv4-subnet-basics')
+
+    // bookmark persists
+    const save = page.getByRole('button', { name: /ذخیره: آدرس IPv4/ })
+    await save.click()
+    await expect(page.getByRole('button', { name: /حذف از ذخیره‌ها: آدرس IPv4/ })).toHaveAttribute('aria-pressed', 'true')
+    await page.reload()
+    await expect(page.getByRole('button', { name: /حذف از ذخیره‌ها: آدرس IPv4/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('mobile: the curriculum drawer lists modules and navigates', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#/courses/10/basic-technical-knowledge/3/binary-numbers')
+    await page.getByRole('button', { name: 'فهرست درس‌ها' }).click()
+    const dialog = page.getByRole('dialog', { name: 'فهرست درس‌ها' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('link', { name: 'تبدیل عدد دهدهی به دودویی' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1, name: 'تبدیل عدد دهدهی به دودویی' })).toBeVisible()
+  })
+})
+
+test.describe('interactive lesson elements', () => {
+  test('knowledge check gives instant feedback; marking a lesson read shows the next step', async ({ page }) => {
+    await page.goto('/#/courses/10/basic-technical-knowledge/3/binary-numbers')
+    const check = page.locator('[data-knowledge-check]').first()
+    await expect(check).toBeVisible()
+    await check.getByRole('button', { name: /۳/ }).click()
+    await expect(check.getByRole('status')).toContainText('درست نبود')
+    await check.getByRole('button', { name: 'دوباره' }).click()
+    await check.getByRole('button', { name: /۵/ }).click()
+    await expect(check.getByRole('status')).toContainText('درست است')
+
+    await page.getByRole('button', { name: 'این درس را خواندم' }).click()
+    const next = page.locator('[data-next-step]')
+    await expect(next).toBeVisible()
+    await expect(next.getByRole('link', { name: /درس بعدی/ })).toBeVisible()
+    await next.getByRole('link', { name: /خودت را بسنج/ }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('مبنا')
+  })
+})
+
+test.describe('quiz modes, question bank filters and tool explanations', () => {
+  test('practice mode: immediate feedback after each answer, no timer, review links at the end', async ({ page }) => {
+    const c = watchConsole(page)
+    await page.goto('/#/quizzes/html-css-quiz')
+    await expect(page.getByRole('radio', { name: /حالت تمرینی/ })).toBeChecked()
+    await page.getByRole('button', { name: 'شروع آزمون' }).click()
+    await expect(page.getByText('زمان باقی‌مانده')).toHaveCount(0)
+    await page.getByRole('radio').nth(1).check() // q1: correct answer is option index 1
+    await expect(page.getByText('آفرین، درست جواب دادی.')).toBeVisible()
+    await expect(page.getByText(/توضیح:/)).toBeVisible()
+    await page.getByRole('button', { name: 'بعدی' }).click()
+    await page.getByRole('radio').nth(0).check() // q2: wrong on purpose
+    await expect(page.getByText('این جواب درست نبود.')).toBeVisible()
+    await expect(page.getByText('پاسخ درست:')).toBeVisible()
+    await page.getByRole('button', { name: 'پایان و دیدن نتیجه' }).click()
+    await expect(page.getByRole('heading', { name: /^از ۸ سؤال، به ۱ سؤال پاسخ درست دادی\.$/ })).toBeFocused()
+    await expect(page.getByRole('heading', { name: 'برای مرور' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'ساختار یک صفحهٔ HTML' })).toBeVisible()
+    c.expectClean()
+  })
+
+  test('exam mode: unanswered questions can be jumped to from the confirmation dialog', async ({ page }) => {
+    await page.goto('/#/quizzes/html-css-quiz?mode=exam')
+    await page.getByRole('button', { name: 'شروع آزمون' }).click()
+    await page.getByRole('radio').nth(0).check()
+    await page.getByRole('button', { name: 'پایان و دیدن نتیجه' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('به ۷ سؤال هنوز جواب نداده‌ای')
+    await dialog.getByRole('button', { name: 'رفتن به سؤال ۳' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText(/سؤال ۳ از ۸/)).toBeVisible()
+  })
+
+  test('question bank: text search and answer-key filter live in the URL and show as removable chips', async ({ page }) => {
+    const c = watchConsole(page)
+    await page.goto('/#/questions?q=%D9%85%D8%A7%D8%B3%DA%A9&answered=1')
+    await expect(page.getByLabel('جست‌وجو در متن سؤال‌ها')).toHaveValue('ماسک')
+    await expect(page.getByLabel('فقط سؤال‌های دارای پاسخ‌نامه')).toBeChecked()
+    await expect(page.getByRole('status').filter({ hasText: 'مجموعه' })).toContainText(/سؤال در ۱ مجموعه/)
+    await expect(page.getByRole('link', { name: 'نمونه سؤال HTML و CSS' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'حذف فیلتر جست‌وجو: ماسک' }).click()
+    await expect(page).not.toHaveURL(/q=/)
+    await expect(page).toHaveURL(/answered=1/)
+    await expect(page.getByRole('link', { name: 'نمونه سؤال HTML و CSS' })).toBeVisible()
+    await page.getByRole('button', { name: 'پاک کردن همه' }).click()
+    await expect(page).not.toHaveURL(/answered=/)
+    c.expectClean()
+  })
+
+  test('question bank filters collapse behind a button on phones', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/#/questions?grade=12')
+    const toggle = page.getByRole('button', { name: /^فیلترها/ })
+    await expect(toggle).toContainText('۱ فعال')
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByLabel('پایهٔ تحصیلی')).toBeHidden()
+    await toggle.click()
+    await expect(page.getByLabel('پایهٔ تحصیلی')).toBeVisible()
+  })
+
+  test('subnet calculator explains the working step by step and resets', async ({ page }) => {
+    const c = watchConsole(page)
+    await page.goto('/#/tools/subnet-calculator')
+    await expect(page.getByRole('heading', { name: 'چطور کار می‌کند؟' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'آدرس IPv4 و ماسک زیرشبکه' })).toBeVisible()
+    await page.getByLabel('آدرس IPv4 با طول پیشوند یا ماسک').fill('10.0.5.77/28')
+    const steps = page.getByRole('button', { name: 'روش حل قدم‌به‌قدم' })
+    await expect(steps).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByText('آدرس شبکه = IP AND Mask')).toBeVisible()
+    await expect(page.getByLabel('محاسبهٔ آدرس شبکه = IP AND Mask')).toContainText('00001010.00000000.00000101.01000000')
+    await expect(page.getByText(/2\^4 = 16/)).toBeVisible()
+    await page.getByRole('button', { name: 'بازنشانی' }).click()
+    await expect(page.getByLabel('آدرس IPv4 با طول پیشوند یا ماسک')).toHaveValue('192.168.1.10/24')
+    c.expectClean()
+  })
+
+  test('number converter shows the division table and logic gates describe the state in words', async ({ page }) => {
+    await page.goto('/#/tools/number-converter')
+    await expect(page.getByRole('table', { name: /جدول تقسیم/ })).toBeVisible()
+    await expect(page.getByRole('row').filter({ hasText: '13 ÷ 2' })).toContainText('6')
+    await page.goto('/#/tools/logic-gates')
+    await page.getByRole('switch', { name: /ورودی B/ }).click()
+    await expect(page.getByText('وقتی A=۰ و B=۱ است، خروجی گیت AND برابر ۰ (خاموش) است.')).toBeVisible()
   })
 })

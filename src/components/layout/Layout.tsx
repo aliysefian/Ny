@@ -48,7 +48,7 @@ export function Layout() {
           e.preventDefault()
           document.getElementById('main-content')?.focus()
         }}
-        className="no-print sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
+        className="no-print sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-fg"
       >
         پرش به محتوای اصلی
       </a>

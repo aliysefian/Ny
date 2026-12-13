@@ -7,19 +7,19 @@ const examples = [
     id: 'hello',
     label: 'سلام دنیا',
     html: '<h1>سلام!</h1>\n<p>این اولین صفحهٔ من است.</p>',
-    css: 'body {\n  font-family: sans-serif;\n  padding: 16px;\n}\nh1 {\n  color: #245b50;\n}',
+    css: 'body {\n  font-family: sans-serif;\n  padding: 16px;\n}\nh1 {\n  color: #4f46e5;\n}',
   },
   {
     id: 'list',
     label: 'فهرست و پیوند',
     html: '<h2>درس‌های من</h2>\n<ul>\n  <li>شبکه</li>\n  <li>برنامه‌نویسی</li>\n  <li>طراحی وب</li>\n</ul>\n<a href="#">یک پیوند نمونه</a>',
-    css: 'body { font-family: sans-serif; padding: 16px; }\nli { margin-block: 6px; }\na { color: #7a5410; }',
+    css: 'body { font-family: sans-serif; padding: 16px; }\nli { margin-block: 6px; }\na { color: #92400e; }',
   },
   {
     id: 'box',
     label: 'کادر و فاصله',
     html: '<div class="box">\n  <p>padding داخل کادر است.</p>\n</div>\n<div class="box second">\n  <p>margin بیرون کادر است.</p>\n</div>',
-    css: 'body { font-family: sans-serif; padding: 16px; }\n.box {\n  border: 2px solid #245b50;\n  padding: 20px;\n  margin-bottom: 8px;\n}\n.second {\n  margin-top: 32px;\n  background: #f6ecd9;\n}',
+    css: 'body { font-family: sans-serif; padding: 16px; }\n.box {\n  border: 2px solid #4f46e5;\n  padding: 20px;\n  margin-bottom: 8px;\n}\n.second {\n  margin-top: 32px;\n  background: #fef3c7;\n}',
   },
 ]
 

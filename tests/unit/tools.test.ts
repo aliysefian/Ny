@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { convertNumber, explainConversion } from '@/features/educational-tools/lib/number-systems'
-import { calculateSubnet, maskToCidr } from '@/features/educational-tools/lib/subnet'
+import { convertNumber, explainConversion, explainConversionSteps } from '@/features/educational-tools/lib/number-systems'
+import { calculateSubnet, explainSubnet, ipToBinary, maskToCidr } from '@/features/educational-tools/lib/subnet'
 import { evaluateGate, truthTable, type Gate } from '@/features/educational-tools/lib/logic-gates'
 import { convertStorage, formatQuantity, parseQuantity } from '@/features/educational-tools/lib/storage-units'
 
@@ -129,5 +129,54 @@ describe('storage units', () => {
     expect(parseQuantity('').ok).toBe(false)
     expect(formatQuantity(1024)).toBe('1024')
     expect(formatQuantity(0.125)).toBe('0.125')
+  })
+})
+
+describe('subnet step-by-step explanation', () => {
+  const info = (text: string) => {
+    const r = calculateSubnet(text)
+    if (!r.ok) throw new Error(r.error)
+    return r.info
+  }
+  it('converts dotted addresses to 8-bit groups', () => {
+    expect(ipToBinary('192.168.1.10')).toBe('11000000.10101000.00000001.00001010')
+    expect(ipToBinary('0.0.0.0')).toBe('00000000.00000000.00000000.00000000')
+  })
+  it('explains a /24 with AND, OR and host count', () => {
+    const steps = explainSubnet(info('192.168.1.10/24'))
+    expect(steps.map((s) => s.title)).toEqual(['آدرس IP را به مبنای ۲ ببر', 'ماسک را از /24 بساز', 'آدرس شبکه = IP AND Mask', 'آدرس پخش = Network OR Wildcard', 'تعداد میزبان‌ها'])
+    const and = steps[2]!.rows!
+    expect(and.find((r) => r.label === 'AND')!.value).toBe('11000000.10101000.00000001.00000000')
+    expect(and.find((r) => r.label === 'Network')!.value).toBe('192.168.1.0')
+    const or = steps[3]!.rows!
+    expect(or.find((r) => r.label === 'Broadcast')!.value).toBe('192.168.1.255')
+    expect(steps[4]!.text).toContain('2^8 = 256')
+    expect(steps[4]!.text).toContain('254 میزبان')
+  })
+  it('skips the broadcast step and explains the exception for /31 and /32', () => {
+    const s31 = explainSubnet(info('10.0.0.1/31'))
+    expect(s31.some((s) => s.title.includes('پخش'))).toBe(false)
+    expect(s31.at(-1)!.text).toContain('RFC 3021')
+    const s32 = explainSubnet(info('10.0.0.9/32'))
+    expect(s32.at(-1)!.text).toContain('/32')
+  })
+})
+
+describe('structured number conversion steps', () => {
+  it('builds a division table for small numbers', () => {
+    const r = convertNumber('13', 10)
+    if (!r.ok) throw new Error()
+    const steps = explainConversionSteps(r.value, 10, 2, '13')
+    expect(steps.division?.rows.map((x) => x.remainder).join('')).toBe('1011')
+    expect(steps.division?.result).toBe('1101')
+    expect(steps.division?.rows[0]).toEqual({ dividend: '13', divisor: 2, quotient: '6', remainder: '1' })
+  })
+  it('omits the table for very large numbers and adds grouping tips', () => {
+    const big = convertNumber('18446744073709551615', 10)
+    if (!big.ok) throw new Error()
+    expect(explainConversionSteps(big.value, 10, 2, '18446744073709551615').division).toBeUndefined()
+    const bin = convertNumber('1011', 2)
+    if (!bin.ok) throw new Error()
+    expect(explainConversionSteps(bin.value, 2, 16, '1011').notes[0]).toContain('۴ بیت'.replace('۴', '4'))
   })
 })

@@ -1,7 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '@/app/App'
+import { applyTheme } from '@/features/theme/theme'
 import './styles/globals.css'
+
+applyTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

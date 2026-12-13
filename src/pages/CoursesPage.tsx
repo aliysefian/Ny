@@ -4,13 +4,16 @@ import { MetaLine } from '@/components/shared/Meta'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Progress } from '@/components/ui/progress'
 import { content, coursesOfGrade, getGrade, GRADES, lessonsOfCourse } from '@/content'
-import { courseProgress } from '@/features/courses/progress'
+import { courseProgress, gradeProgress } from '@/features/courses/progress'
 import { useLearning } from '@/features/learning-progress/store'
 import { gradeLabel } from '@/lib/labels'
 import { toPersianDigits } from '@/lib/persian'
+import { cn } from '@/lib/utils'
 import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+
+const gradeBar: Record<number, string> = { 10: 'bg-grade-10', 11: 'bg-grade-11', 12: 'bg-grade-12' }
 
 export default function CoursesPage() {
   const { grade: gradeParam } = useParams()
@@ -37,12 +40,21 @@ export default function CoursesPage() {
           </p>
         )}
         <div className="space-y-12">
-          {grades.map((g) => (
+          {grades.map((g) => {
+            const gp = gradeProgress(g, progress)
+            return (
             <section key={g} aria-labelledby={`grade-${g}`}>
               {!grade && (
                 <h2 id={`grade-${g}`} className="section-label mb-2 text-xl">
+                  <span className={cn('inline-block h-5 w-1.5 rounded-full', gradeBar[g])} aria-hidden />
                   <Link to={routes.grade(g)} className="no-underline">{gradeLabel(g)}</Link>
                 </h2>
+              )}
+              {gp.total > 0 && gp.done > 0 && (
+                <p className="mb-3 flex items-center gap-3 text-sm text-muted">
+                  <Progress value={gp.percent} label={`پیشرفت ${gradeLabel(g)}`} className="max-w-xs" />
+                  <span>{toPersianDigits(gp.done)} از {toPersianDigits(gp.total)} درس‌نامهٔ {gradeLabel(g)} خوانده شده</span>
+                </p>
               )}
               <ItemList label={gradeLabel(g)}>
                 {coursesOfGrade(g).map((c) => {
@@ -67,7 +79,8 @@ export default function CoursesPage() {
                 })}
               </ItemList>
             </section>
-          ))}
+            )
+          })}
         </div>
       </div>
     </>

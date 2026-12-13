@@ -52,7 +52,7 @@ export function MoreMenu() {
       <ul
         id={id}
         hidden={!open}
-        className="absolute end-0 top-full z-50 mt-1 min-w-56 rounded-md border border-line bg-surface p-1 shadow-[var(--shadow-overlay)]"
+        className="absolute end-0 top-full z-50 mt-1 min-w-56 rounded-md border border-line bg-surface p-1 shadow-overlay"
       >
         {secondaryNav.map((item) => (
           <li key={item.to}>

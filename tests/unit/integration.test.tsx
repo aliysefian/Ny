@@ -51,6 +51,19 @@ describe('question bank', () => {
     await user.selectOptions(screen.getByLabelText('نوع سؤال'), 'descriptive')
     expect(screen.getByText('مجموعه‌ای با این فیلترها پیدا نشد')).toBeInTheDocument()
   })
+  it('searches question text and filters to questions with an answer key', async () => {
+    const { user } = await open('#/questions?q=%D9%85%D8%A7%D8%B3%DA%A9')
+    await screen.findByRole('heading', { level: 1, name: 'بانک سؤالات' })
+    expect(screen.getByLabelText('جست‌وجو در متن سؤال‌ها')).toHaveValue('ماسک')
+    expect(screen.getByRole('button', { name: 'حذف فیلتر جست‌وجو: ماسک' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'نمونه سؤال HTML و CSS' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'نمونه سؤال آدرس‌دهی IPv4' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'حذف فیلتر جست‌وجو: ماسک' }))
+    expect(screen.getByRole('link', { name: 'نمونه سؤال HTML و CSS' })).toBeInTheDocument()
+    await user.click(screen.getByLabelText('فقط سؤال‌های دارای پاسخ‌نامه'))
+    expect(window.location.hash).toContain('answered=1')
+    expect(screen.getByRole('status')).toHaveTextContent(/سؤال/)
+  })
   it('reveals and hides an answer with correct ARIA state', async () => {
     const { user } = await open('#/questions/binary-number-system-questions/q1')
     const reveal = await screen.findByRole('button', { name: 'نمایش پاسخ' })
@@ -116,8 +129,8 @@ describe('resources and saved content', () => {
 })
 
 describe('quiz', () => {
-  it('runs a quiz to completion, scores it and stores the attempt', async () => {
-    const { user } = await open('#/quizzes/number-systems-quiz')
+  it('runs a quiz in exam mode to completion, scores it and stores the attempt', async () => {
+    const { user } = await open('#/quizzes/number-systems-quiz?mode=exam')
     await user.click(await screen.findByRole('button', { name: 'شروع آزمون' }))
     // answer the first question correctly (option 0) and leave the rest blank
     await user.click(screen.getByRole('radio', { name: 'مبنای ۲' }))
@@ -129,6 +142,19 @@ describe('quiz', () => {
     expect(JSON.parse(localStorage.getItem('ny-portal:learning')!).quizAttempts[0]).toMatchObject({ quizId: 'number-systems-quiz', correct: 1, total: 10 })
     await user.click(screen.getByRole('button', { name: /دوباره امتحان کن/ }))
     expect(screen.getByText(/سؤال ۱ از ۱۰/)).toBeInTheDocument()
+  })
+  it('practice mode gives immediate feedback and locks the answer', async () => {
+    const { user } = await open('#/quizzes/number-systems-quiz')
+    expect(await screen.findByRole('radio', { name: /حالت تمرینی/ })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'شروع آزمون' }))
+    await user.click(screen.getByRole('radio', { name: 'مبنای ۲' }))
+    expect(screen.getByText('آفرین، درست جواب دادی.')).toBeInTheDocument()
+    expect(screen.getByText(/توضیح:/)).toBeInTheDocument()
+    // other options are now disabled: the answer is locked
+    const others = screen.getAllByRole('radio').filter((r) => !(r as HTMLInputElement).checked)
+    expect(others.every((r) => (r as HTMLInputElement).disabled)).toBe(true)
+    await user.click(screen.getByRole('button', { name: 'بعدی' }))
+    expect(screen.getByText(/سؤال ۲ از ۱۰/)).toBeInTheDocument()
   })
   it('explains that quizzes are practice only', async () => {
     await open('#/quizzes/html-css-quiz')
