@@ -1,5 +1,6 @@
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { toPersianDigits } from '@/lib/persian'
 import { cn } from '@/lib/utils'
 
@@ -65,18 +66,8 @@ export function FilterChips({ chips, onClear }: { chips: FilterChip[]; onClear: 
   )
 }
 
-const useMinWidth = (px: number) => {
-  const [matches, setMatches] = useState(() => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(`(min-width: ${px}px)`).matches : true))
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia(`(min-width: ${px}px)`)
-    const on = () => setMatches(mq.matches)
-    on()
-    mq.addEventListener?.('change', on)
-    return () => mq.removeEventListener?.('change', on)
-  }, [px])
-  return matches
-}
+/** Server and first hydration pass assume a wide screen (filters expanded), then the real value applies. */
+const useMinWidth = (px: number) => useMediaQuery(`(min-width: ${px}px)`, true)
 
 /**
  * Filter panel. Always expanded on md+; on phones it collapses behind a «فیلترها» button

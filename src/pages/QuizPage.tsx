@@ -15,6 +15,8 @@ import { cn } from '@/lib/utils'
 import { useVisit } from '@/hooks/useVisit'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { learningResourceLd } from '@/lib/jsonld'
 
 const modeIcons = { practice: Sparkles, exam: ClipboardList } as const
 
@@ -26,7 +28,7 @@ export default function QuizPage() {
   const [started, setStarted] = useState(false)
   const { progress } = useLearning()
   useVisit('quiz', quiz?.id)
-  usePageMeta(quiz?.title, quiz?.description)
+  usePageMeta(quiz?.title, quiz?.description ?? (quiz ? `آزمون خودسنجی «${quiz.title}» با ${toPersianDigits(quiz.questions.length)} سؤال و توضیح پاسخ هر سؤال` : undefined))
   if (!quiz) return <NotFoundPage what="آزمون" />
   const attempts = progress.quizAttempts.filter((a) => a.quizId === quiz.id).slice(-5).reverse()
   const lessons = pick(quiz.lessons, getLesson)
@@ -43,6 +45,15 @@ export default function QuizPage() {
 
   return (
     <>
+      <JsonLd
+        data={learningResourceLd({
+          path: routes.quiz(quiz.id),
+          name: quiz.title,
+          description: quiz.description ?? quiz.title,
+          kind: 'آزمون خودسنجی',
+          grade: quiz.grade,
+        })}
+      />
       <PageHeader
         title={quiz.title}
         description={quiz.description}

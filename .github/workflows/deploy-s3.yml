@@ -10,7 +10,12 @@ name: Deploy to S3 (ArvanCloud Object Storage)
 #   S3_REGION      default: ir-thr-at1
 #   S3_ENDPOINT    default: https://s3.ir-thr-at1.arvanstorage.ir
 #   S3_PREFIX      key prefix ("folder") inside the bucket, default: bucket root
-#   SITE_URL       public URL, used for robots.txt / sitemap / social tags
+#   BASE_PATH      only when the site is served under a sub-path of the domain, e.g. /learn/ (default /)
+#   SITE_URL       public URL of the site WITH your own domain, e.g. https://example.ir/
+#                  REQUIRED for SEO: canonical links, sitemap.xml and social tags are built from it.
+#
+# The bucket must be configured as a static website: index document "index.html", error document "404.html"
+# (every page is its own <route>/index.html file, see docs/DEPLOYMENT_FA.md).
 
 on:
   push:
@@ -46,10 +51,16 @@ jobs:
           pnpm lint
           pnpm typecheck
           pnpm test
-      - name: Build
-        run: pnpm exec vite build
+      - name: Build (client bundle + one prerendered HTML file per page + sitemap.xml)
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::warning::Repository variable SITE_URL is not set: canonical links, social URLs and sitemap.xml are skipped, so Google cannot index the site properly. Set it to your domain, e.g. https://example.ir/"
+          fi
+          pnpm exec vite build
+          pnpm exec tsx scripts/prerender.ts
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
 
       - name: Upload to bucket
         env:
@@ -66,12 +77,18 @@ jobs:
           fi
           DEST="s3://${S3_BUCKET}/${PREFIX}"
           S3="aws s3 --endpoint-url ${S3_ENDPOINT}"
-          # Fingerprinted files (assets/*) never change under the same name: cache for a year.
-          $S3 sync dist "$DEST" --delete \
-            --exclude "index.html" --exclude "robots.txt" --exclude "sitemap.xml" \
+          # 1) assets/* are fingerprinted (the name changes with the content): cache for a year. Uploaded first and
+          #    without --delete so the pages that are still live keep working while the new ones go up.
+          $S3 sync dist "$DEST" --exclude "*" --include "assets/*" \
             --cache-control "public,max-age=31536000,immutable"
-          # Entry points are always revalidated so a new deploy shows up immediately.
-          for f in index.html robots.txt sitemap.xml; do
-            if [ -f "dist/$f" ]; then $S3 cp "dist/$f" "${DEST%/}/$f" --cache-control "no-cache"; fi
-          done
+          # 2) fonts, images, downloads: stable names but content can change, so a short cache.
+          $S3 sync dist "$DEST" --delete --exclude "assets/*" --exclude "*.html" --exclude "robots.txt" --exclude "sitemap.xml" \
+            --cache-control "public,max-age=3600"
+          # 3) every page (index.html in each folder, 404.html), robots.txt and sitemap.xml: always revalidated, so a
+          #    new deploy shows up immediately. Last, after everything they reference is in place.
+          $S3 sync dist "$DEST" --delete --exclude "*" --include "*.html" --include "robots.txt" --include "sitemap.xml" \
+            --cache-control "no-cache"
+          # 4) now that no live page references them, remove assets of previous builds.
+          $S3 sync dist "$DEST" --delete --exclude "*" --include "assets/*" \
+            --cache-control "public,max-age=31536000,immutable"
           echo "Uploaded $(find dist -type f | wc -l) files to $DEST"

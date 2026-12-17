@@ -61,7 +61,9 @@ const subscribe = (l: () => void) => {
 }
 const getSnapshot = () => snapshot
 
-export const useLearning = () => useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+/** Prerendered HTML (and the first hydration pass) never contains personal progress. */
+const serverSnapshot: Snapshot = { progress: emptyProgress(), persistent: true, recovered: false }
+export const useLearning = () => useSyncExternalStore(subscribe, getSnapshot, () => serverSnapshot)
 
 /** Test helper: re-read from LocalStorage. */
 export function reloadFromStorage() {

@@ -2,5 +2,6 @@ title: آموزش کامپیوتر با ناهید یوسفیان
 tagline: آموزش کامپیوتر، ساده و کاربردی
 description: درس‌های هنرستان، فیلم‌های آموزشی، تمرین‌های عملی، نمونه سؤال و ابزارهای کاربردی برای هنرجویان رشتهٔ کامپیوتر.
 teacherName: ناهید یوسفیان
-# نشانی اینترنتی سایت پس از انتشار (اختیاری). مثال: https://USERNAME.github.io/REPOSITORY/
-# url: https://example.github.io/repository/
+# نشانی اینترنتی سایت پس از انتشار (برای SEO ضروری است: canonical، sitemap و تصویر اشتراک‌گذاری).
+# متغیر SITE_URL هنگام build بر این مقدار غلبه می‌کند. با اسلش پایانی. مثال: https://example.ir/
+# url: https://example.ir/

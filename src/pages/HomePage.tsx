@@ -19,6 +19,8 @@ import { formatPersianDate, toPersianDigits } from '@/lib/persian'
 import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import { asset, cn } from '@/lib/utils'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { websiteLd } from '@/lib/jsonld'
 
 /** Grade accents: 10 indigo, 11 amber, 12 emerald (tokens in globals.css). */
 const gradeTone: Record<number, { bar: string; soft: string; ink: string }> = {
@@ -72,6 +74,7 @@ export default function HomePage() {
 
   return (
     <>
+      <JsonLd data={websiteLd()} />
       {/* ---------------------------------------------------------------- hero */}
       <section className="hero border-b border-line" aria-labelledby="hero-title">
         <div className="container-page grid items-center gap-8 py-10 md:py-12 lg:grid-cols-[1.15fr_0.85fr]">

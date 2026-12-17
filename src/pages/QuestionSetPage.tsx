@@ -19,7 +19,7 @@ export default function QuestionSetPage() {
   const set = id ? getQuestionSet(id) : undefined
   const [withAnswers, setWithAnswers] = useState(false)
   useVisit('questionSet', set?.id)
-  usePageMeta(set?.title, set?.description)
+  usePageMeta(set?.title, set?.description ?? (set ? `نمونه سؤال «${set.title}» با ${toPersianDigits(set.questions.length)} سؤال و پاسخ` : undefined))
   if (!set) return <NotFoundPage what="مجموعه سؤال" />
 
   const course = getCourse(set.course)

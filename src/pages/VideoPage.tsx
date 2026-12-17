@@ -16,13 +16,23 @@ import { routes } from '@/lib/routes'
 import { useVisit } from '@/hooks/useVisit'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { videoLd } from '@/lib/jsonld'
+import { clip } from '@/lib/seo'
+import { plainText } from '@/lib/text'
 
 export default function VideoPage() {
   const { video: id } = useParams()
   const video = id ? getVideo(id) : undefined
   const { progress } = useLearning()
   useVisit('video', video?.id)
-  usePageMeta(video?.title)
+  const metaCourse = video ? getCourse(video.course) : undefined
+  const description = video
+    ? video.objectives.length
+      ? clip(`در این ویدیو: ${video.objectives.join('، ')}`)
+      : clip(plainText(video.body)) || `ویدیوی آموزشی «${video.title}»${metaCourse ? ` از درس ${metaCourse.title}` : ''}، ${gradeLabel(video.grade)}`
+    : undefined
+  usePageMeta(video?.title, description, { ogType: 'video.other', image: video?.thumbnail })
   if (!video) return <NotFoundPage what="ویدیو" />
 
   const course = getCourse(video.course)
@@ -35,6 +45,7 @@ export default function VideoPage() {
 
   return (
     <>
+      <JsonLd data={videoLd(video, routes.video(video.id), description ?? video.title)} />
       <PageHeader
         title={video.title}
         eyebrow={course ? `${gradeLabel(video.grade)} · ${course.title}` : undefined}

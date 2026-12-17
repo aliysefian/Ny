@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { App } from '@/app/App'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
+import { AppRoutes } from '@/app/App'
 import { reloadFromStorage } from '@/features/learning-progress/store'
 
 beforeEach(() => {
@@ -10,16 +12,31 @@ beforeEach(() => {
   reloadFromStorage()
 })
 
-async function open(hash: string) {
-  window.location.hash = hash
-  const view = render(<App />)
+const nav: { go: (to: string) => void } = { go: () => {} }
+/** Exposes the current URL and a way to navigate, since MemoryRouter has no address bar. */
+function LocationProbe() {
+  const { pathname, search } = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    nav.go = navigate
+  }, [navigate])
+  return <span hidden data-testid="url">{pathname + search}</span>
+}
+
+async function open(path: string) {
+  const view = render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+      <LocationProbe />
+    </MemoryRouter>,
+  )
   await act(async () => {})
   return { user: userEvent.setup(), ...view }
 }
 
 describe('course navigation', () => {
   it('opens a course, shows its modules and lessons, and navigates to a lesson', async () => {
-    const { user } = await open('#/courses/10/basic-technical-knowledge')
+    const { user } = await open('/courses/10/basic-technical-knowledge')
     expect(await screen.findByRole('heading', { level: 1, name: 'دانش فنی پایه' })).toBeInTheDocument()
     expect(screen.getAllByText(/پودمان 3: حل مسئله/).length).toBeGreaterThan(0)
     const main = screen.getByRole('main')
@@ -28,11 +45,11 @@ describe('course navigation', () => {
     expect(screen.getByText('در این درس یاد می‌گیری')).toBeInTheDocument()
   })
   it('shows a not-found state for unknown courses and lessons', async () => {
-    await open('#/courses/10/does-not-exist')
+    await open('/courses/10/does-not-exist')
     expect(await screen.findByRole('heading', { level: 1, name: 'درس پیدا نشد' })).toBeInTheDocument()
   })
   it('marks a lesson as read and remembers it', async () => {
-    const { user } = await open('#/courses/10/basic-technical-knowledge/3/binary-numbers')
+    const { user } = await open('/courses/10/basic-technical-knowledge/3/binary-numbers')
     const button = await screen.findByRole('button', { name: /این درس را خواندم/ })
     await user.click(button)
     expect(screen.getByRole('button', { name: /انجام شد/ })).toHaveAttribute('aria-pressed', 'true')
@@ -42,7 +59,7 @@ describe('course navigation', () => {
 
 describe('question bank', () => {
   it('filters question sets by grade and shows an empty state when nothing matches', async () => {
-    const { user } = await open('#/questions')
+    const { user } = await open('/questions')
     await screen.findByRole('heading', { level: 1, name: 'بانک سؤالات' })
     expect(screen.getByRole('link', { name: 'نمونه سؤال آدرس‌دهی IPv4' })).toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('پایهٔ تحصیلی'), '12')
@@ -52,7 +69,7 @@ describe('question bank', () => {
     expect(screen.getByText('مجموعه‌ای با این فیلترها پیدا نشد')).toBeInTheDocument()
   })
   it('searches question text and filters to questions with an answer key', async () => {
-    const { user } = await open('#/questions?q=%D9%85%D8%A7%D8%B3%DA%A9')
+    const { user } = await open('/questions?q=%D9%85%D8%A7%D8%B3%DA%A9')
     await screen.findByRole('heading', { level: 1, name: 'بانک سؤالات' })
     expect(screen.getByLabelText('جست‌وجو در متن سؤال‌ها')).toHaveValue('ماسک')
     expect(screen.getByRole('button', { name: 'حذف فیلتر جست‌وجو: ماسک' })).toBeInTheDocument()
@@ -61,11 +78,11 @@ describe('question bank', () => {
     await user.click(screen.getByRole('button', { name: 'حذف فیلتر جست‌وجو: ماسک' }))
     expect(screen.getByRole('link', { name: 'نمونه سؤال HTML و CSS' })).toBeInTheDocument()
     await user.click(screen.getByLabelText('فقط سؤال‌های دارای پاسخ‌نامه'))
-    expect(window.location.hash).toContain('answered=1')
+    expect(screen.getByTestId('url')).toHaveTextContent('answered=1')
     expect(screen.getByRole('status')).toHaveTextContent(/سؤال/)
   })
   it('reveals and hides an answer with correct ARIA state', async () => {
-    const { user } = await open('#/questions/binary-number-system-questions/q1')
+    const { user } = await open('/questions/binary-number-system-questions/q1')
     const reveal = await screen.findByRole('button', { name: 'نمایش پاسخ' })
     expect(reveal).toHaveAttribute('aria-expanded', 'false')
     await user.click(reveal)
@@ -77,7 +94,7 @@ describe('question bank', () => {
 
 describe('videos', () => {
   it('renders video metadata and loads the official embed only after clicking play', async () => {
-    const { user } = await open('#/videos/fixture-video')
+    const { user } = await open('/videos/fixture-video')
     expect(await screen.findByRole('heading', { level: 1, name: 'ویدیوی آزمایشی مبنای دودویی' })).toBeInTheDocument()
     expect(screen.getByText(/مدت: ۱۲:۳۰/)).toBeInTheDocument()
     expect(screen.getByText('هدف آزمایشی اول')).toBeInTheDocument()
@@ -91,13 +108,13 @@ describe('videos', () => {
     expect(frame.getAttribute('src')).not.toContain('autoplay')
   })
   it('lists videos without loading any player and offers next-video navigation', async () => {
-    await open('#/videos')
+    await open('/videos')
     await screen.findByRole('heading', { level: 1, name: 'ویدیوها' })
     expect(document.querySelector('iframe')).toBeNull()
     expect(screen.getAllByRole('link', { name: /ویدیوی آزمایشی/ }).length).toBeGreaterThan(1)
   })
   it('marks a video as completed manually', async () => {
-    const { user } = await open('#/videos/fixture-video')
+    const { user } = await open('/videos/fixture-video')
     await user.click(await screen.findByRole('button', { name: /این ویدیو را دیدم/ }))
     expect(JSON.parse(localStorage.getItem('ny-portal:learning')!).completedVideos).toEqual(['fixture-video'])
   })
@@ -105,7 +122,7 @@ describe('videos', () => {
 
 describe('resources and saved content', () => {
   it('shows download links and lets students save a resource', async () => {
-    const { user } = await open('#/resources')
+    const { user } = await open('/resources')
     await screen.findByRole('heading', { level: 1, name: 'منابع آموزشی' })
     const download = screen.getByRole('link', { name: /دانلود/ })
     expect(download.getAttribute('href')).toMatch(/downloads\/fixture\.pdf$/)
@@ -115,13 +132,13 @@ describe('resources and saved content', () => {
     expect(screen.getByRole('button', { name: /حذف از ذخیره‌ها: جزوهٔ آزمایشی/ })).toHaveAttribute('aria-pressed', 'true')
   })
   it('shows a clear empty state when a filter matches nothing', async () => {
-    await open('#/resources?type=exam')
+    await open('/resources?type=exam')
     expect(await screen.findByText('منبعی با این فیلترها پیدا نشد')).toBeInTheDocument()
   })
   it('shows saved items on the personal learning page', async () => {
-    const { user } = await open('#/resources')
+    const { user } = await open('/resources')
     await user.click(await screen.findByRole('button', { name: /ذخیره: جزوهٔ آزمایشی/ }))
-    window.location.hash = '#/my-learning'
+    act(() => nav.go('/my-learning'))
     expect(await screen.findByRole('heading', { level: 1, name: 'یادگیری من' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'جزوهٔ آزمایشی' })).toBeInTheDocument()
     expect(screen.getByText(/فقط در همین مرورگر/)).toBeInTheDocument()
@@ -130,7 +147,7 @@ describe('resources and saved content', () => {
 
 describe('quiz', () => {
   it('runs a quiz in exam mode to completion, scores it and stores the attempt', async () => {
-    const { user } = await open('#/quizzes/number-systems-quiz?mode=exam')
+    const { user } = await open('/quizzes/number-systems-quiz?mode=exam')
     await user.click(await screen.findByRole('button', { name: 'شروع آزمون' }))
     // answer the first question correctly (option 0) and leave the rest blank
     await user.click(screen.getByRole('radio', { name: 'مبنای ۲' }))
@@ -144,7 +161,7 @@ describe('quiz', () => {
     expect(screen.getByText(/سؤال ۱ از ۱۰/)).toBeInTheDocument()
   })
   it('practice mode gives immediate feedback and locks the answer', async () => {
-    const { user } = await open('#/quizzes/number-systems-quiz')
+    const { user } = await open('/quizzes/number-systems-quiz')
     expect(await screen.findByRole('radio', { name: /حالت تمرینی/ })).toBeChecked()
     await user.click(screen.getByRole('button', { name: 'شروع آزمون' }))
     await user.click(screen.getByRole('radio', { name: 'مبنای ۲' }))
@@ -157,7 +174,7 @@ describe('quiz', () => {
     expect(screen.getByText(/سؤال ۲ از ۱۰/)).toBeInTheDocument()
   })
   it('explains that quizzes are practice only', async () => {
-    await open('#/quizzes/html-css-quiz')
+    await open('/quizzes/html-css-quiz')
     expect(await screen.findByText(/تمرین و خودسنجی/)).toBeInTheDocument()
     expect(screen.getByText(/کسی که بخواهد می‌تواند آن‌ها را ببیند/)).toBeInTheDocument()
   })
@@ -165,7 +182,7 @@ describe('quiz', () => {
 
 describe('exercise checklist', () => {
   it('persists completed steps', async () => {
-    const { user } = await open('#/exercises/python-hello')
+    const { user } = await open('/exercises/python-hello')
     const boxes = await screen.findAllByRole('checkbox')
     await user.click(boxes[0]!)
     await user.click(boxes[1]!)
@@ -176,7 +193,7 @@ describe('exercise checklist', () => {
 
 describe('teacher profile', () => {
   it('hides optional sections that have not been filled in', async () => {
-    await open('#/about')
+    await open('/about')
     expect(await screen.findByRole('heading', { level: 1, name: 'دربارهٔ ناهید یوسفیان' })).toBeInTheDocument()
     expect(screen.queryByText('سابقهٔ تدریس')).not.toBeInTheDocument()
     expect(screen.queryByText('نگاه آموزشی')).not.toBeInTheDocument()

@@ -5,7 +5,7 @@
 سایت **کاملاً ایستا** است: بدون سرور، پایگاه داده یا ثبت‌نام. روی GitHub Pages اجرا می‌شود و پیشرفت هنرجو فقط در LocalStorage مرورگر خودش می‌ماند. **حالت روشن و تاریک** دارد (پیش‌فرض: روشن؛ با دکمهٔ سربرگ بین روشن، تاریک و مطابق سیستم قابل تغییر).
 
 ## فناوری‌ها
-React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · Radix UI (کامپوننت‌ها به سبک shadcn/ui، دستی نوشته شده‌اند) · React Router (HashRouter) · Zod · Fuse.js · react-markdown + remark-gfm + rehype-sanitize · فونت Vazirmatn (خودمیزبان) · Vitest · Testing Library · Playwright + axe.
+React 19 · TypeScript (strict) · Vite 8 · Tailwind CSS 4 · Radix UI (کامپوننت‌ها به سبک shadcn/ui، دستی نوشته شده‌اند) · React Router (مسیرهای تمیز + prerender) · Zod · Fuse.js · react-markdown + remark-gfm + rehype-sanitize · فونت Vazirmatn (خودمیزبان) · Vitest · Testing Library · Playwright + axe.
 
 ## شروع سریع
 ```bash
@@ -38,7 +38,7 @@ pnpm content:new    # ساخت فایل محتوا (ویدیو / درس‌نام
 ## وضعیت محتوا و محدودیت‌ها
 - **فهرست درس‌ها و پودمان‌ها نمونهٔ قابل‌تنظیم است** (`curriculumVerified: false`) و هنوز با کتاب‌های درسی سال جاری تطبیق داده نشده است.
 - **هیچ ویدیو، فایل دانلودی یا اطلاعات شخصی معلم ساخته نشده است.** تا وقتی معلم اضافه نکند، صفحه‌ها حالت «خالی» درست نشان می‌دهند و بخش‌های خالی «دربارهٔ من» پنهان‌اند.
-- مسیرها با `#` هستند (HashRouter). اثر آن بر SEO در [ARCHITECTURE.md](docs/ARCHITECTURE.md) توضیح داده شده است.
+- هر صفحه نشانی واقعی (بدون `#`) و فایل HTML پیش‌ساخته دارد تا گوگل بتواند آن را ایندکس کند. برای فعال‌شدن canonical و sitemap باید `SITE_URL` (نشانی دامنه) تنظیم شود؛ [DEPLOYMENT_FA.md](docs/DEPLOYMENT_FA.md) و بخش SEO در [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - پخش‌کنندهٔ آپارات با ویدیوی واقعی آزمایش نشده است (محیط توسعه به آپارات دسترسی نداشت)؛ فقط قالب رسمی embed استفاده شده و در آزمون‌ها با یک پاسخ ساختگی بررسی شده است.
 
 ## مجوزها

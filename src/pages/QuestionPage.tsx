@@ -9,12 +9,14 @@ import { toPersianDigits } from '@/lib/persian'
 import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { clip } from '@/lib/seo'
+import { plainText } from '@/lib/text'
 
 export default function QuestionPage() {
   const { set: setId, question: qId } = useParams()
   const set = setId ? getQuestionSet(setId) : undefined
   const index = set ? set.questions.findIndex((q) => q.id === qId) : -1
-  usePageMeta(set && index >= 0 ? `سؤال ${toPersianDigits(index + 1)} — ${set.title}` : undefined)
+  usePageMeta(set && index >= 0 ? `سؤال ${toPersianDigits(index + 1)} — ${set.title}` : undefined, set?.questions[index] ? clip(plainText(set.questions[index].text)) : undefined)
   if (!set || index < 0) return <NotFoundPage what="سؤال" />
   const question = set.questions[index]!
   const prev = set.questions[index - 1]

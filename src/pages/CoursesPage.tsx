@@ -20,7 +20,7 @@ export default function CoursesPage() {
   const grade = gradeParam ? Number(gradeParam) : undefined
   const valid = grade === undefined || (GRADES as readonly number[]).includes(grade)
   const { progress } = useLearning()
-  usePageMeta(grade ? `درس‌های ${gradeLabel(grade)}` : 'درس‌ها')
+  usePageMeta(grade ? `درس‌های ${gradeLabel(grade)}` : 'درس‌ها', grade ? getGrade(grade)?.description : 'درس‌های رشتهٔ کامپیوتر هنرستان برای پایه‌های دهم، یازدهم و دوازدهم')
   if (!valid) return <NotFoundPage what="پایه" />
 
   const grades = grade ? [grade] : [...GRADES]

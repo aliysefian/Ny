@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { HashRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { Layout } from '@/components/layout/Layout'
 import HomePage from '@/pages/HomePage'
 
@@ -29,44 +29,51 @@ const AboutPage = page(() => import('@/pages/AboutPage'))
 const HelpPage = page(() => import('@/pages/HelpPage'))
 const NotFoundPage = page(() => import('@/pages/NotFoundPage'))
 
-/**
- * HashRouter: GitHub Pages cannot rewrite unknown paths to index.html, so routes live after the `#`.
- * That makes every URL refreshable, shareable and independent of the repository sub-path.
- */
+/** Router base derived from Vite's `base` ("/" → none, "/repo/" → "/repo"). */
+export const routerBasename = import.meta.env.BASE_URL.replace(/\/+$/, '')
+
+/** All routes, without a router: the browser wraps them in BrowserRouter, the prerenderer in StaticRouter, tests in MemoryRouter. */
+export function AppRoutes() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh" role="status" aria-label="در حال بارگذاری" />}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="courses" element={<CoursesPage />} />
+          <Route path="courses/:grade" element={<CoursesPage />} />
+          <Route path="courses/:grade/:course" element={<CoursePage />} />
+          <Route path="courses/:grade/:course/:module/:lesson?" element={<ModulePage />} />
+          <Route path="videos" element={<VideosPage />} />
+          <Route path="videos/:video" element={<VideoPage />} />
+          <Route path="questions" element={<QuestionsPage />} />
+          <Route path="questions/:set" element={<QuestionSetPage />} />
+          <Route path="questions/:set/:question" element={<QuestionPage />} />
+          <Route path="exercises" element={<ExercisesPage />} />
+          <Route path="exercises/:exercise" element={<ExercisePage />} />
+          <Route path="quizzes" element={<QuizzesPage />} />
+          <Route path="quizzes/:quiz" element={<QuizPage />} />
+          <Route path="resources" element={<ResourcesPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/:project" element={<ProjectPage />} />
+          <Route path="tools" element={<ToolsPage />} />
+          <Route path="tools/:tool" element={<ToolPage />} />
+          <Route path="announcements" element={<AnnouncementsPage />} />
+          <Route path="search" element={<SearchPage />} />
+          <Route path="my-learning" element={<MyLearningPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="help" element={<HelpPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  )
+}
+
+/** Real URLs (no #): every page has its own prerendered HTML file, see scripts/prerender.ts. */
 export function App() {
   return (
-    <HashRouter>
-      <Suspense fallback={<div className="min-h-dvh" role="status" aria-label="در حال بارگذاری" />}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="courses" element={<CoursesPage />} />
-            <Route path="courses/:grade" element={<CoursesPage />} />
-            <Route path="courses/:grade/:course" element={<CoursePage />} />
-            <Route path="courses/:grade/:course/:module/:lesson?" element={<ModulePage />} />
-            <Route path="videos" element={<VideosPage />} />
-            <Route path="videos/:video" element={<VideoPage />} />
-            <Route path="questions" element={<QuestionsPage />} />
-            <Route path="questions/:set" element={<QuestionSetPage />} />
-            <Route path="questions/:set/:question" element={<QuestionPage />} />
-            <Route path="exercises" element={<ExercisesPage />} />
-            <Route path="exercises/:exercise" element={<ExercisePage />} />
-            <Route path="quizzes" element={<QuizzesPage />} />
-            <Route path="quizzes/:quiz" element={<QuizPage />} />
-            <Route path="resources" element={<ResourcesPage />} />
-            <Route path="projects" element={<ProjectsPage />} />
-            <Route path="projects/:project" element={<ProjectPage />} />
-            <Route path="tools" element={<ToolsPage />} />
-            <Route path="tools/:tool" element={<ToolPage />} />
-            <Route path="announcements" element={<AnnouncementsPage />} />
-            <Route path="search" element={<SearchPage />} />
-            <Route path="my-learning" element={<MyLearningPage />} />
-            <Route path="about" element={<AboutPage />} />
-            <Route path="help" element={<HelpPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
-    </HashRouter>
+    <BrowserRouter basename={routerBasename || undefined}>
+      <AppRoutes />
+    </BrowserRouter>
   )
 }
