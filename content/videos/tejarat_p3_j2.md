@@ -1,7 +1,7 @@
 ---
-id: jtq5gjv
+id: jhd4p7n
 title: جلسه دوم پودمان سوم درس تجارت الکترونیک و امنیت شبکه
-aparat: https://www.aparat.com/v/jtq5gjv
+aparat: https://www.aparat.com/v/jhd4p7n
 grade: 12
 course: ecommerce-network-security
 module: 3

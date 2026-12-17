@@ -1,7 +1,7 @@
 ---
-id: jhd4p7n
+id: jtq5gjv
 title: جلسه سوم پودمان سوم درس تجارت الکترونیک و امنیت شبکه
-aparat: https://www.aparat.com/v/jhd4p7n
+aparat: https://www.aparat.com/v/jtq5gjv
 grade: 12
 course: ecommerce-network-security
 module: 3
