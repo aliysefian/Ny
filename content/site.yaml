@@ -4,4 +4,5 @@ description: درس‌های هنرستان، فیلم‌های آموزشی، �
 teacherName: ناهید یوسفیان
 # نشانی اینترنتی سایت پس از انتشار (برای SEO ضروری است: canonical، sitemap و تصویر اشتراک‌گذاری).
 # متغیر SITE_URL هنگام build بر این مقدار غلبه می‌کند. با اسلش پایانی. مثال: https://example.ir/
-# url: https://example.ir/
+# وقتی دامنه گواهی SSL گرفت، این را به https:// تغییر دهید.
+url: http://nahidyousefian.ir/
