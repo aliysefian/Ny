@@ -15,9 +15,12 @@ describe('real content', () => {
     expect(real.bundle.grades.map((g) => g.grade)).toEqual([10, 11, 12])
     expect(real.bundle.courses).toHaveLength(8)
   })
-  it('does not ship fake videos or downloads', () => {
-    expect(real.bundle.videos).toHaveLength(0)
-    expect(real.bundle.resources.every((r) => !r.file)).toBe(true)
+  it('does not ship the test-only fixture videos or downloads (tests/fixtures/extra)', () => {
+    const fixtureIds = ['fixture-video', 'fixture-video-two', 'fixture-pdf']
+    const ids = [...real.bundle.videos, ...real.bundle.resources].map((x) => x.id)
+    expect(ids.filter((id) => fixtureIds.includes(id))).toEqual([])
+    expect(real.bundle.videos.map((v) => parseAparat(v.aparat))).not.toContain('abc123XYZ')
+    expect(real.bundle.resources.map((r) => r.file)).not.toContain('downloads/fixture.pdf')
   })
 })
 
