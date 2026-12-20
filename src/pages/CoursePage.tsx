@@ -15,6 +15,8 @@ import { toPersianDigits } from '@/lib/persian'
 import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { courseLd } from '@/lib/jsonld'
 
 export default function CoursePage() {
   const { grade, course: courseId } = useParams()
@@ -27,6 +29,7 @@ export default function CoursePage() {
 
   return (
     <>
+      <JsonLd data={courseLd(course, routes.course(course.grade, course.id))} />
       <PageHeader
         title={course.title}
         eyebrow={gradeLabel(course.grade)}

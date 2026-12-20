@@ -13,7 +13,7 @@ import { useFilters } from '@/hooks/useFilters'
 import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function QuizzesPage() {
-  usePageMeta('آزمون‌های خودسنجی')
+  usePageMeta('آزمون‌های خودسنجی', 'آزمون‌های چهارگزینه‌ای و درست/نادرست با توضیح پاسخ برای سنجش یادگیری رشتهٔ کامپیوتر')
   const { values, set, clear, active } = useFilters(['grade'] as const)
   const { progress } = useLearning()
   const list = content.quizzes.filter((q) => !values.grade || String(q.grade) === values.grade)

@@ -9,7 +9,7 @@ import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function AnnouncementsPage() {
-  usePageMeta('اطلاعیه‌های آموزشی')
+  usePageMeta('اطلاعیه‌های آموزشی', 'آخرین اطلاعیه‌ها و خبرهای آموزشی کلاس کامپیوتر')
   const list = [...content.announcements].sort((a, b) => Number(b.pinned) - Number(a.pinned) || (b.date > a.date ? 1 : -1))
   return (
     <>

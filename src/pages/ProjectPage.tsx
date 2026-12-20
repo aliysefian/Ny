@@ -9,6 +9,8 @@ import { routes } from '@/lib/routes'
 import { useVisit } from '@/hooks/useVisit'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { learningResourceLd } from '@/lib/jsonld'
 
 function List({ title, items, ordered }: { title: string; items: string[]; ordered?: boolean }) {
   if (!items.length) return null
@@ -33,6 +35,7 @@ export default function ProjectPage() {
   if (!p) return <NotFoundPage what="پروژه" />
   return (
     <>
+      <JsonLd data={learningResourceLd({ path: routes.project(p.id), name: p.title, description: p.summary, kind: 'پروژهٔ عملی', grade: p.grade })} />
       <PageHeader title={p.title} description={p.summary} crumbs={[{ label: 'خانه', to: routes.home() }, { label: 'پروژه‌ها', to: routes.projects() }, { label: p.title }]}>
         <div className="mt-3">
           <MetaLine items={[p.grade && gradeLabel(p.grade), p.course && getCourse(p.course)?.title, <DifficultyMark key="d" level={p.difficulty} />, `زمان تقریبی: ${formatMinutes(Math.round(p.estimatedHours * 60))}`]} />

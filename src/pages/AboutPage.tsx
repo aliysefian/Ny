@@ -6,6 +6,8 @@ import { site, teacher } from '@/content'
 import { routes } from '@/lib/routes'
 import { asset } from '@/lib/utils'
 import { usePageMeta } from '@/hooks/usePageMeta'
+import { clip } from '@/lib/seo'
+import { plainText } from '@/lib/text'
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -18,7 +20,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 /** Optional sections render only when the teacher has filled them in content/teacher.yaml. */
 export default function AboutPage() {
-  usePageMeta(`دربارهٔ ${teacher.name}`)
+  usePageMeta(`دربارهٔ ${teacher.name}`, teacher.introduction ? clip(plainText(teacher.introduction)) : undefined)
   const hasContact = teacher.contact.email || teacher.contact.phone || teacher.contact.note
   return (
     <>

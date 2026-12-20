@@ -15,7 +15,7 @@ export default function SearchPage() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const kind = params.get('kind') as SearchKind | null
-  usePageMeta(q ? `جست‌وجو: ${q}` : 'جست‌وجو')
+  usePageMeta(q ? `جست‌وجو: ${q}` : 'جست‌وجو', undefined, { noindex: true })
 
   const hits = useMemo(() => search(q, 100), [q])
   const groups = groupHits(hits)

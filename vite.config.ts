@@ -10,10 +10,11 @@ if (process.env.VITEST) {
   process.env.PUBLIC_DIR = '.fixture/public'
 }
 
-// A relative base keeps the build working on https://USER.github.io/REPO/, a custom domain
-// or any other sub-path. Hash routing means the server never has to know about app routes.
+// Real URLs (BrowserRouter) + one prerendered index.html per route (scripts/prerender.ts) so search engines
+// can index every page. That needs an absolute base: "/" for a domain root (default), or e.g.
+// BASE_PATH=/REPOSITORY/ for https://USER.github.io/REPOSITORY/.
 export default defineConfig({
-  base: process.env.BASE_PATH ?? './',
+  base: process.env.BASE_PATH || '/',
   publicDir: process.env.PUBLIC_DIR ?? 'public',
   plugins: [react(), tailwindcss(), contentPlugin()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },

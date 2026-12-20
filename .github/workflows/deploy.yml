@@ -31,11 +31,15 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - name: Build
-        run: pnpm exec vite build
+      - name: Build (client bundle + one prerendered HTML file per page + sitemap.xml)
+        run: |
+          pnpm exec vite build
+          pnpm exec tsx scripts/prerender.ts
         env:
-          # Public URL is derived from the repository, never hardcoded. Used for robots.txt / sitemap / OG tags.
+          # Public URL and base path are derived from the repository, never hardcoded.
+          # With a custom domain, set both to the domain root instead (SITE_URL=https://example.ir/, BASE_PATH=/).
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

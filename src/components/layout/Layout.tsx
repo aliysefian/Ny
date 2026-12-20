@@ -29,6 +29,11 @@ export function Layout() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Marks the page as interactive: prerendered HTML is visible (and clickable) before React has attached its handlers.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true'
+  }, [])
+
   // After client-side navigation: scroll to top and move focus to the page heading.
   useEffect(() => {
     if (first.current) {

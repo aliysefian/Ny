@@ -18,6 +18,8 @@ import { cn } from '@/lib/utils'
 import { useVisit } from '@/hooks/useVisit'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { learningResourceLd } from '@/lib/jsonld'
 
 function Block({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   const id = useId()
@@ -65,6 +67,18 @@ export default function ExercisePage() {
 
   return (
     <>
+      <JsonLd
+        data={learningResourceLd({
+          path: routes.exercise(ex.id),
+          name: ex.title,
+          description: ex.objective,
+          kind: 'تمرین عملی',
+          grade: ex.grade,
+          minutes: ex.estimatedMinutes,
+          updated: ex.updated,
+          course: getCourse(ex.course) && { title: getCourse(ex.course)!.title, path: routes.course(ex.grade, ex.course) },
+        })}
+      />
       <PageHeader
         title={ex.title}
         eyebrow={exerciseCategoryLabels[ex.category]}

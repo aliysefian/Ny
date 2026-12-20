@@ -41,8 +41,15 @@ export const siteSchema = z
     tagline: z.string().min(1),
     description: z.string().min(1),
     teacherName: z.string().min(1),
-    /** Public URL of the deployed site, optional. Normally provided via SITE_URL in CI. */
-    url: httpsUrl.optional(),
+    /**
+     * Public URL of the deployed site (SITE_URL in CI overrides it). http is allowed here because the domain may
+     * not have a certificate yet; switch to https as soon as it has one (canonical URLs and the sitemap use it).
+     */
+    url: z
+      .string()
+      .url('نشانی اینترنتی معتبر نیست')
+      .refine((v) => /^https?:\/\//.test(v), 'نشانی سایت باید با https:// (یا موقتاً http://) شروع شود')
+      .optional(),
   })
   .strict()
 

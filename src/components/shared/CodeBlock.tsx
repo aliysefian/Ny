@@ -1,5 +1,5 @@
 import { Check, Copy } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cn } from '@/lib/utils'
 
 const languageLabels: Record<string, string> = {
@@ -20,11 +20,16 @@ const languageLabels: Record<string, string> = {
   yaml: 'YAML',
 }
 
+const noSubscription = () => () => {}
+const clipboardAvailable = () => Boolean(navigator.clipboard?.writeText)
+const noClipboard = () => false
+
 /** Copyable, always-LTR code block. No highlighting library: the text stays plain and selectable. */
 export function CodeBlock({ code, language, className }: { code: string; language?: string; className?: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const text = code.replace(/\n$/, '')
-  const canCopy = typeof navigator !== 'undefined' && Boolean(navigator.clipboard?.writeText)
+  // No copy button in prerendered HTML: availability is only known in the browser (it appears right after hydration).
+  const canCopy = useSyncExternalStore(noSubscription, clipboardAvailable, noClipboard)
 
   useEffect(() => {
     if (state === 'idle') return

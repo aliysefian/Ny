@@ -19,7 +19,7 @@ import { usePageMeta } from '@/hooks/usePageMeta'
 const Empty = ({ children }: { children: string }) => <p className="rounded-md border border-dashed border-line-strong bg-surface p-4 text-muted">{children}</p>
 
 export default function MyLearningPage() {
-  usePageMeta('یادگیری من', 'پیشرفت، ذخیره‌ها و نتیجهٔ آزمون‌های تو')
+  usePageMeta('یادگیری من', 'پیشرفت، ذخیره‌ها و نتیجهٔ آزمون‌های تو', { noindex: true })
   const { progress, persistent, recovered } = useLearning()
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)

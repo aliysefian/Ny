@@ -25,10 +25,14 @@ import { cn } from '@/lib/utils'
 import { useVisit } from '@/hooks/useVisit'
 import { usePageMeta } from '@/hooks/usePageMeta'
 import NotFoundPage from './NotFoundPage'
+import { JsonLd } from '@/components/shared/JsonLd'
+import { learningResourceLd } from '@/lib/jsonld'
+import { clip } from '@/lib/seo'
+import { plainText } from '@/lib/text'
 
 const TOC_MIN_HEADINGS = 3
 
-/** In-page links: HashRouter owns the URL hash, so we scroll and move focus ourselves. */
+/** In-page links: scroll and move focus ourselves (the router would otherwise treat the click as a navigation). */
 function TocList({ headings, onNavigate }: { headings: TocHeading[]; onNavigate?: () => void }) {
   const go = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -62,7 +66,12 @@ export default function ModulePage() {
   const lesson = lessonId ? getLesson(lessonId) : undefined
   const { progress } = useLearning()
   useVisit('lesson', lesson?.id)
-  usePageMeta(lesson?.title ?? (course && moduleInfo ? `${course.title} — ${moduleTitle(course, moduleNumber)}` : undefined))
+  const metaDescription = lesson
+    ? clip(plainText(lesson.summary || lesson.body) || lesson.objectives.join('، '))
+    : moduleInfo?.summary || course?.summary
+  usePageMeta(lesson?.title ?? (course && moduleInfo ? `${course.title} — ${moduleTitle(course, moduleNumber)}` : undefined), metaDescription || undefined, {
+    ogType: lesson ? 'article' : 'website',
+  })
 
   if (!course || !moduleInfo || String(course.grade) !== grade) return <NotFoundPage what="پودمان" />
   if (lessonId && (!lesson || lesson.course !== course.id || lesson.module !== moduleNumber)) return <NotFoundPage what="درس‌نامه" />
@@ -90,6 +99,21 @@ export default function ModulePage() {
 
   return (
     <>
+      {lesson && (
+        <JsonLd
+          data={learningResourceLd({
+            path: routes.module(course.grade, course.id, moduleNumber, lesson.id),
+            name: lesson.title,
+            description: metaDescription ?? lesson.title,
+            kind: 'درس‌نامه',
+            grade: lesson.grade,
+            objectives: lesson.objectives,
+            minutes: lesson.estimatedMinutes,
+            updated: lesson.updated,
+            course: { title: course.title, path: routes.course(course.grade, course.id) },
+          })}
+        />
+      )}
       <PageHeader
         title={lesson?.title ?? moduleTitle(course, moduleNumber)}
         eyebrow={lesson ? moduleTitle(course, moduleNumber) : course.title}

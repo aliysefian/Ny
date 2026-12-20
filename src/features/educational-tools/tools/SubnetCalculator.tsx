@@ -1,5 +1,6 @@
 import { ChevronDown, RotateCcw } from 'lucide-react'
 import { useId, useState } from 'react'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { calculateSubnet, explainSubnet } from '../lib/subnet'
@@ -9,11 +10,12 @@ import { cn } from '@/lib/utils'
 const DEFAULT = '192.168.1.10/24'
 const examples = [DEFAULT, '10.0.5.77/28', '172.16.0.1/16', '10.0.0.1/31', '10.0.0.9/32']
 
-const startOpen = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches
-
 export default function SubnetCalculator() {
   const [value, setValue] = useState(DEFAULT)
-  const [stepsOpen, setStepsOpen] = useState(startOpen)
+  // The step-by-step explanation starts open on wide screens until the user toggles it (closed while prerendering).
+  const wide = useMediaQuery('(min-width: 1024px)', false)
+  const [chosen, setStepsOpen] = useState<boolean>()
+  const stepsOpen = chosen ?? wide
   const id = useId()
   const result = calculateSubnet(value)
   const rows: [string, string][] = result.ok

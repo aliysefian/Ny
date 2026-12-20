@@ -11,9 +11,9 @@ content/ (Markdown + YAML)  ──►  scripts/lib/content-loader.ts  ──► 
 ```
 content/        محتوای آموزشی (تنها جایی که معلم ویرایش می‌کند)
 public/         فونت‌ها، تصاویر، downloads/ (فایل‌های ثابت)
-scripts/        خط لولهٔ محتوا، افزونهٔ Vite، اعتبارسنجی، مولد محتوا، سرور آزمون
+scripts/        خط لولهٔ محتوا، افزونهٔ Vite، اعتبارسنجی، مولد محتوا، prerender، سرور آزمون
 src/
-  app/          مسیریابی (HashRouter، صفحه‌ها lazy)
+  app/          مسیریابی (AppRoutes، صفحه‌ها lazy) و فهرست همهٔ نشانی‌های سایت (site-routes.ts)
   components/   ui/ (primitiveهای سبک shadcn)، layout/، shared/، educational/
   features/     courses, videos, questions, quizzes, search, learning-progress, educational-tools
   pages/        یک فایل برای هر مسیر
@@ -31,7 +31,7 @@ docs/
 5. هنگام `pnpm dev` با تغییر فایل‌های `content/` صفحه خودکار بازخوانی می‌شود.
 
 ## مسیریابی
-`HashRouter` (`/#/courses/10/...`). دلیل: GitHub Pages بازنویسی سمت سرور ندارد، پس مسیر تمیز با refresh خطای 404 می‌دهد. هر مسیر قابل refresh، بوکمارک و اشتراک‌گذاری است و به نام مخزن وابسته نیست.
+`BrowserRouter` با نشانی‌های واقعی (`/courses/10/...`). هاست‌های ایستا (آروان، S3، GitHub Pages) نمی‌توانند نشانی‌های ناشناس را به `index.html` بازنویسی کنند؛ برای همین هنگام build برای **هر مسیر یک فایل** `<مسیر>/index.html` ساخته می‌شود (بخش SEO). مسیر پایه از `BASE_PATH` می‌آید (پیش‌فرض `/`؛ برای GitHub Pages مثلاً `/Ny/`) و به‌عنوان `basename` به روتر داده می‌شود. لینک‌های قدیمی `/#/courses/...` با یک اسکریپت کوچک در `index.html` به نشانی تمیز هدایت می‌شوند.
 فیلترها در query همان مسیر (`?grade=10&type=mcq`) نگه داشته می‌شوند. هر صفحه lazy بارگذاری می‌شود.
 
 ## داده‌های هنرجو
@@ -60,10 +60,16 @@ Fuse.js، ساخته‌شده در اولین باز شدن جست‌وجو (chu
 - زمین‌بازی بدون ویرایشگر سنگین (textarea ساده)، پس وابستگی اضافه‌ای لازم نیست.
 - اندازه‌گیری واقعی: [TEST_REPORT.md](TEST_REPORT.md).
 
-## SEO و محدودیت‌های HashRouter
-- هر صفحه عنوان و توضیح فارسی دارد (به‌روزرسانی سمت کلاینت)؛ `index.html` دارای Open Graph، favicon و JSON-LD ساده (`WebSite`، بدون ادعای مدرک) است. `robots.txt` همیشه و `sitemap.xml` وقتی `SITE_URL` معلوم باشد ساخته می‌شود.
-- **محدودیت:** موتورهای جست‌وجو بخش بعد از `#` را جزو نشانی نمی‌دانند و سایت را عملاً «یک صفحه» می‌بینند؛ پس صفحه‌های داخلی جداگانه ایندکس نمی‌شوند و sitemap فقط ریشه را دارد. این بده‌بستان برای سادگی و پایداری روی GitHub Pages پذیرفته شده است.
-- مسیر بهبود: prerender هنگام build با مسیرهای تمیز + فایل `404.html` بازگرداننده. هنوز پیاده نشده چون پیچیدگی و ریسک نشانی‌ها را بالا می‌برد.
+## SEO و prerender
+گوگل فقط HTML را فوراً می‌بیند و بخش بعد از `#` را نادیده می‌گیرد؛ پس سایت از مسیر تمیز + HTML پیش‌ساخته استفاده می‌کند:
+- `pnpm build` = typecheck ← `vite build` (بستهٔ مرورگر) ← `scripts/prerender.ts`. این اسکریپت با `src/entry-server.tsx` (باندل SSR و `react-dom/static`) **همهٔ مسیرهای `src/app/site-routes.ts`** را رندر می‌کند و برای هرکدام `<مسیر>/index.html` می‌نویسد؛ مرورگر همان HTML را hydrate می‌کند. خروجی همچنین شامل `404.html` (سند خطای هاست؛ `noindex`) و `sitemap.xml` است.
+- محتوای هر مسیر مرتب‌شده در `<head>`: `<title>`، توضیح، `canonical`، Open Graph/Twitter (با `og-image.png` یا تصویر بندانگشتی ویدیو). همه را `usePageMeta` در هر صفحه تعیین می‌کند؛ هنگام build مقدارها در collector جمع و در قالب `index.html` بین نشانگرهای `<!--SEO:START-->` و `<!--SEO:END-->` جایگزین می‌شوند، و در مرورگر هنگام ناوبری به‌روز می‌شوند (`src/lib/seo.ts`).
+- داده‌های ساخت‌یافته (JSON-LD، `src/lib/jsonld.ts`): `WebSite` (خانه)، `Course`، `LearningResource` (درس‌نامه، تمرین، آزمون، پروژه)، `VideoObject` (فقط با تصویر بندانگشتی و `updated`؛ شرط گوگل) و `BreadcrumbList` (از ردنان هر صفحه).
+- صفحه‌های `search` و `my-learning` و `404` هم‌چنان ساخته می‌شوند (با refresh باز می‌شوند) ولی `noindex` هستند و در sitemap نیستند.
+- نشانی عمومی از `SITE_URL` (یا `url` در `content/site.yaml`) می‌آید. بدون آن canonical، تگ‌های اجتماعی و sitemap ساخته نمی‌شود (هشدار می‌دهد).
+- نشانی با اسلش پایانی استاندارد است (`/courses/10/`)، چون هاست ایستا آن را از `index.html` پوشه می‌دهد.
+- صفحه‌هایی که با query باز می‌شوند (`?q=`, `?mode=exam`) hydrate نمی‌شوند و از صفر رندر می‌شوند، چون HTML پیش‌ساخته برای نشانی بدون query است.
+- در HTML پیش‌ساخته داده‌های شخصی (پیشرفت، ذخیره‌ها) نیست؛ `useLearning` در رندر سرور و اولین hydrate حالت خالی دارد و بعد مقدار واقعی را می‌گیرد. کد وابسته به مرورگر (`matchMedia`، `navigator.clipboard`) باید با `useSyncExternalStore` و مقدار سرور نوشته شود (`useMediaQuery`)، وگرنه خطای hydration (React #418) می‌دهد؛ آزمون e2e «every prerendered page hydrates without errors» همهٔ صفحه‌ها را با این معیار می‌سنجد.
 
 ## تصمیم‌ها
 - shadcn/ui: CLI استفاده نشد؛ primitiveهای Radix با همان الگو (cva + `cn`) دستی نوشته شدند تا ظاهر شبیه پیش‌فرض shadcn نشود و بسته کوچک بماند.

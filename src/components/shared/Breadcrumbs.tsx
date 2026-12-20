@@ -1,5 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { breadcrumbLd } from '@/lib/jsonld'
+import { JsonLd } from './JsonLd'
 
 export interface Crumb {
   label: string
@@ -7,6 +9,7 @@ export interface Crumb {
 }
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const { pathname } = useLocation()
   return (
     <nav aria-label="مسیر صفحه" className="no-print mb-3 text-sm text-muted">
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -25,6 +28,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           </li>
         ))}
       </ol>
+      <JsonLd data={breadcrumbLd(items, pathname)} />
     </nav>
   )
 }

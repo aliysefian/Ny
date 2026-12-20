@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { watchConsole } from './helpers'
 
 test.describe('desktop', () => {
@@ -11,7 +11,7 @@ test.describe('desktop', () => {
     await expect(page).toHaveTitle(/آموزش کامپیوتر با ناهید یوسفیان/)
     const nav = page.getByRole('navigation', { name: 'منوی اصلی' })
     await nav.getByRole('link', { name: 'درس‌ها' }).click()
-    await expect(page).toHaveURL(/#\/courses$/)
+    await expect(page).toHaveURL(/\/courses\/?$/)
     await expect(page.getByRole('heading', { level: 1, name: 'درس‌ها' })).toBeFocused()
     await nav.getByRole('link', { name: 'بانک سؤالات' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'بانک سؤالات' })).toBeVisible()
@@ -41,20 +41,20 @@ test.describe('desktop', () => {
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(page).toHaveURL(/#\/(courses|quizzes|questions|tools)\//)
+    await expect(page).toHaveURL(/\/(courses|quizzes|questions|tools)\//)
     // empty state
     await page.keyboard.press('Control+k')
     await page.getByRole('combobox').fill('zzzzqqqq')
     await expect(page.getByText('چیزی پیدا نشد')).toBeVisible()
     await page.keyboard.press('Escape')
     // full page, English term + typo tolerance
-    await page.goto('/#/search?q=subnnet')
+    await page.goto('/search?q=subnnet')
     await expect(page.getByRole('link', { name: 'ماشین‌حساب زیرشبکه IPv4' })).toBeVisible()
     c.expectClean()
   })
 
   test('opening a course, reading a lesson and marking it read persists after refresh', async ({ page }) => {
-    await page.goto('/#/courses/10/basic-technical-knowledge')
+    await page.goto('/courses/10/basic-technical-knowledge')
     await page.getByRole('main').getByRole('link', { name: 'سیستم اعداد دودویی' }).last().click()
     await expect(page.getByRole('heading', { level: 1, name: 'سیستم اعداد دودویی' })).toBeVisible()
     await page.getByRole('button', { name: /این درس را خواندم/ }).click()
@@ -63,7 +63,7 @@ test.describe('desktop', () => {
   })
 
   test('exercise steps can be completed and survive a reload', async ({ page }) => {
-    await page.goto('/#/exercises/windows-create-user')
+    await page.goto('/exercises/windows-create-user')
     const steps = page.getByRole('checkbox')
     await steps.nth(0).click()
     await steps.nth(1).click()
@@ -77,7 +77,7 @@ test.describe('desktop', () => {
 
   test('quiz (exam mode): answer, confirm, see results and review, retry', async ({ page }) => {
     const c = watchConsole(page)
-    await page.goto('/#/quizzes/html-css-quiz?mode=exam')
+    await page.goto('/quizzes/html-css-quiz?mode=exam')
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     for (let i = 0; i < 8; i++) {
       await page.getByRole('radio').nth(1).check() // second option / "false"
@@ -90,37 +90,37 @@ test.describe('desktop', () => {
     await expect(page.getByText('مرور پاسخ‌ها')).toBeVisible()
     await expect(page.getByText(/توضیح:/).first()).toBeVisible()
     await page.reload()
-    await page.goto('/#/my-learning')
+    await page.goto('/my-learning')
     await expect(page.getByRole('link', { name: 'آزمون HTML و CSS' }).first()).toBeVisible()
     c.expectClean()
   })
 
   test('timed quiz shows a countdown in exam mode', async ({ page }) => {
-    await page.goto('/#/quizzes/ipv4-quiz?mode=exam')
+    await page.goto('/quizzes/ipv4-quiz?mode=exam')
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     await expect(page.getByText('زمان باقی‌مانده')).toBeVisible()
     await expect(page.locator('bdi').first()).toContainText('۰۹:')
   })
 
   test('saving a resource and finding it in «یادگیری من»', async ({ page }) => {
-    await page.goto('/#/resources')
+    await page.goto('/resources')
     await page.getByRole('button', { name: /ذخیره: جزوهٔ آزمایشی/ }).click()
     await page.reload()
     await expect(page.getByRole('button', { name: /حذف از ذخیره‌ها: جزوهٔ آزمایشی/ })).toHaveAttribute('aria-pressed', 'true')
-    await page.goto('/#/my-learning')
+    await page.goto('/my-learning')
     await expect(page.getByRole('link', { name: 'جزوهٔ آزمایشی' })).toBeVisible()
     const download = page.waitForEvent('download')
-    await page.goto('/#/resources')
+    await page.goto('/resources')
     await page.getByRole('link', { name: /دانلود/ }).click()
     expect((await download).suggestedFilename()).toBe('fixture.pdf')
   })
 
   test('direct navigation to deep routes works and bad routes show a friendly page', async ({ page }) => {
-    await page.goto('/#/courses/12/network-hardware/1/ipv4-subnet-basics')
+    await page.goto('/courses/12/network-hardware/1/ipv4-subnet-basics')
     await expect(page.getByRole('heading', { level: 1, name: 'آدرس IPv4 و ماسک زیرشبکه' })).toBeVisible()
-    await page.goto('/#/questions/ipv4-questions/q3')
+    await page.goto('/questions/ipv4-questions/q3')
     await expect(page.getByRole('heading', { level: 1, name: /سؤال ۳ از ۵/ })).toBeVisible()
-    await page.goto('/#/nope/nothing')
+    await page.goto('/nope/nothing')
     await expect(page.getByRole('heading', { level: 1, name: 'صفحه پیدا نشد' })).toBeVisible()
   })
 
@@ -128,7 +128,7 @@ test.describe('desktop', () => {
     const requests: string[] = []
     page.on('request', (r) => requests.push(r.url()))
     await page.route('https://www.aparat.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>aparat stub</p>' }))
-    await page.goto('/#/videos')
+    await page.goto('/videos')
     await expect(page.locator('iframe')).toHaveCount(0)
     await page.getByRole('link', { name: 'ویدیوی آزمایشی مبنای دودویی' }).first().click()
     await expect(page.locator('iframe')).toHaveCount(0)
@@ -139,9 +139,9 @@ test.describe('desktop', () => {
   })
 
   test('export and import learning progress', async ({ page }) => {
-    await page.goto('/#/courses/10/basic-technical-knowledge/3/binary-numbers')
+    await page.goto('/courses/10/basic-technical-knowledge/3/binary-numbers')
     await page.getByRole('button', { name: /این درس را خواندم/ }).click()
-    await page.goto('/#/my-learning')
+    await page.goto('/my-learning')
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: /ذخیرهٔ پیشرفت/ }).click()
     const file = await (await download).path()
@@ -156,7 +156,7 @@ test.describe('desktop', () => {
   })
 
   test('print mode hides answers unless requested', async ({ page }) => {
-    await page.goto('/#/questions/binary-number-system-questions')
+    await page.goto('/questions/binary-number-system-questions')
     await page.emulateMedia({ media: 'print' })
     await expect(page.getByText('پاسخ‌نامه')).toBeHidden()
     await expect(page.locator('.print-answer').first()).toBeHidden()
@@ -194,7 +194,7 @@ test.describe('keyboard and dialogs', () => {
   })
 
   test('number converter tool works from the keyboard', async ({ page }) => {
-    await page.goto('/#/tools/number-converter')
+    await page.goto('/tools/number-converter')
     const input = page.getByLabel('عدد', { exact: true })
     await input.fill('۱۰۱۱')
     await page.getByLabel('دودویی (مبنای ۲)').first().check()
@@ -207,7 +207,7 @@ test.describe('keyboard and dialogs', () => {
 test.describe('lesson workspace', () => {
   test('callouts, copyable code, table of contents and lesson bookmark', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-    await page.goto('/#/courses/12/network-hardware/1/ipv4-subnet-basics')
+    await page.goto('/courses/12/network-hardware/1/ipv4-subnet-basics')
     await expect(page.getByRole('heading', { level: 1, name: 'آدرس IPv4 و ماسک زیرشبکه' })).toBeVisible()
 
     // callouts rendered from `[!…]` blockquotes
@@ -237,7 +237,7 @@ test.describe('lesson workspace', () => {
 
   test('mobile: the curriculum drawer lists modules and navigates', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/#/courses/10/basic-technical-knowledge/3/binary-numbers')
+    await page.goto('/courses/10/basic-technical-knowledge/3/binary-numbers')
     await page.getByRole('button', { name: 'فهرست درس‌ها' }).click()
     const dialog = page.getByRole('dialog', { name: 'فهرست درس‌ها' })
     await expect(dialog).toBeVisible()
@@ -249,7 +249,7 @@ test.describe('lesson workspace', () => {
 
 test.describe('interactive lesson elements', () => {
   test('knowledge check gives instant feedback; marking a lesson read shows the next step', async ({ page }) => {
-    await page.goto('/#/courses/10/basic-technical-knowledge/3/binary-numbers')
+    await page.goto('/courses/10/basic-technical-knowledge/3/binary-numbers')
     const check = page.locator('[data-knowledge-check]').first()
     await expect(check).toBeVisible()
     await check.getByRole('button', { name: /۳/ }).click()
@@ -270,7 +270,7 @@ test.describe('interactive lesson elements', () => {
 test.describe('quiz modes, question bank filters and tool explanations', () => {
   test('practice mode: immediate feedback after each answer, no timer, review links at the end', async ({ page }) => {
     const c = watchConsole(page)
-    await page.goto('/#/quizzes/html-css-quiz')
+    await page.goto('/quizzes/html-css-quiz')
     await expect(page.getByRole('radio', { name: /حالت تمرینی/ })).toBeChecked()
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     await expect(page.getByText('زمان باقی‌مانده')).toHaveCount(0)
@@ -289,7 +289,7 @@ test.describe('quiz modes, question bank filters and tool explanations', () => {
   })
 
   test('exam mode: unanswered questions can be jumped to from the confirmation dialog', async ({ page }) => {
-    await page.goto('/#/quizzes/html-css-quiz?mode=exam')
+    await page.goto('/quizzes/html-css-quiz?mode=exam')
     await page.getByRole('button', { name: 'شروع آزمون' }).click()
     await page.getByRole('radio').nth(0).check()
     await page.getByRole('button', { name: 'پایان و دیدن نتیجه' }).click()
@@ -302,7 +302,7 @@ test.describe('quiz modes, question bank filters and tool explanations', () => {
 
   test('question bank: text search and answer-key filter live in the URL and show as removable chips', async ({ page }) => {
     const c = watchConsole(page)
-    await page.goto('/#/questions?q=%D9%85%D8%A7%D8%B3%DA%A9&answered=1')
+    await page.goto('/questions?q=%D9%85%D8%A7%D8%B3%DA%A9&answered=1')
     await expect(page.getByLabel('جست‌وجو در متن سؤال‌ها')).toHaveValue('ماسک')
     await expect(page.getByLabel('فقط سؤال‌های دارای پاسخ‌نامه')).toBeChecked()
     await expect(page.getByRole('status').filter({ hasText: 'مجموعه' })).toContainText(/سؤال در ۱ مجموعه/)
@@ -318,7 +318,7 @@ test.describe('quiz modes, question bank filters and tool explanations', () => {
 
   test('question bank filters collapse behind a button on phones', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto('/#/questions?grade=12')
+    await page.goto('/questions?grade=12')
     const toggle = page.getByRole('button', { name: /^فیلترها/ })
     await expect(toggle).toContainText('۱ فعال')
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -329,7 +329,7 @@ test.describe('quiz modes, question bank filters and tool explanations', () => {
 
   test('subnet calculator explains the working step by step and resets', async ({ page }) => {
     const c = watchConsole(page)
-    await page.goto('/#/tools/subnet-calculator')
+    await page.goto('/tools/subnet-calculator')
     await expect(page.getByRole('heading', { name: 'چطور کار می‌کند؟' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'آدرس IPv4 و ماسک زیرشبکه' })).toBeVisible()
     await page.getByLabel('آدرس IPv4 با طول پیشوند یا ماسک').fill('10.0.5.77/28')
@@ -344,10 +344,10 @@ test.describe('quiz modes, question bank filters and tool explanations', () => {
   })
 
   test('number converter shows the division table and logic gates describe the state in words', async ({ page }) => {
-    await page.goto('/#/tools/number-converter')
+    await page.goto('/tools/number-converter')
     await expect(page.getByRole('table', { name: /جدول تقسیم/ })).toBeVisible()
     await expect(page.getByRole('row').filter({ hasText: '13 ÷ 2' })).toContainText('6')
-    await page.goto('/#/tools/logic-gates')
+    await page.goto('/tools/logic-gates')
     await page.getByRole('switch', { name: /ورودی B/ }).click()
     await expect(page.getByText('وقتی A=۰ و B=۱ است، خروجی گیت AND برابر ۰ (خاموش) است.')).toBeVisible()
   })

@@ -5,7 +5,7 @@ import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function NotFoundPage({ what = 'صفحه' }: { what?: string }) {
-  usePageMeta('پیدا نشد')
+  usePageMeta('پیدا نشد', undefined, { noindex: true })
   return (
     <>
       <PageHeader title={`${what} پیدا نشد`} description="شاید نشانی را اشتباه وارد کرده‌ای یا این مطلب جابه‌جا شده است." />
