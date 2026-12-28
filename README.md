@@ -33,6 +33,7 @@ pnpm content:new    # ساخت فایل محتوا (ویدیو / درس‌نام
 | [docs/DEPLOYMENT_FA.md](docs/DEPLOYMENT_FA.md) | انتشار و دامنهٔ اختصاصی |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | رنگ، فونت، فاصله، اصول طراحی |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ساختار فنی و تصمیم‌ها |
+| [docs/linux-lab/](docs/linux-lab/ARCHITECTURE.md) | آزمایشگاه لینوکس: [معماری](docs/linux-lab/ARCHITECTURE.md)، [دستورها](docs/linux-lab/COMMANDS.md)، [برنامهٔ درسی](docs/linux-lab/CURRICULUM.md)، [ساخت چالش](docs/linux-lab/CHALLENGE_AUTHORING.md)، [آزمون‌ها](docs/linux-lab/TESTING.md)، [محدودیت‌ها](docs/linux-lab/LIMITATIONS.md) |
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | نتیجهٔ واقعی آزمون‌ها و Lighthouse |
 
 ## وضعیت محتوا و محدودیت‌ها

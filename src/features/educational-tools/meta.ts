@@ -1,4 +1,4 @@
-import { Binary, Code2, HardDrive, Network, ToggleRight, type LucideIcon } from 'lucide-react'
+import { Binary, Code2, HardDrive, Network, SquareTerminal, ToggleRight, type LucideIcon } from 'lucide-react'
 
 export interface ToolMeta {
   id: string
@@ -11,9 +11,21 @@ export interface ToolMeta {
   howTo: string
   /** Ids of lessons this tool helps with (must exist in content/). */
   lessons: string[]
+  /** app: a large tool that comes first on its page, with a compact header and the explanation below it. */
+  layout?: 'app'
 }
 
 export const toolsMeta: ToolMeta[] = [
+  {
+    id: 'linux-lab',
+    title: 'آزمایشگاه تعاملی لینوکس',
+    description: 'دستورهای لینوکس را در یک ترمینال شبیه‌سازی‌شده یاد بگیر، تمرین کن و با چالش و آزمون خودت را بسنج.',
+    icon: SquareTerminal,
+    keywords: 'linux terminal bash shell ubuntu command ls cd mkdir nano sudo chmod لینوکس ترمینال پوسته دستور خط فرمان اوبونتو',
+    howTo: 'از بخش «یادگیری» درس اول را باز کن، توضیح را بخوان و دستور را خودت در ترمینال بنویس. درست بودن کار خودکار بررسی می‌شود. در «تمرین آزاد» هر دستوری را بدون نگرانی امتحان کن؛ این رایانه مجازی است و پیشرفتت فقط در همین مرورگر ذخیره می‌شود.',
+    lessons: [],
+    layout: 'app',
+  },
   {
     id: 'number-converter',
     title: 'مبدل مبناهای عددی',
