@@ -15,7 +15,8 @@ scripts/        خط لولهٔ محتوا، افزونهٔ Vite، اعتبار�
 src/
   app/          مسیریابی (AppRoutes، صفحه‌ها lazy) و فهرست همهٔ نشانی‌های سایت (site-routes.ts)
   components/   ui/ (primitiveهای سبک shadcn)، layout/، shared/، educational/
-  features/     courses, videos, questions, quizzes, search, learning-progress, educational-tools
+  features/     courses, videos, questions, quizzes, search, learning-progress, educational-tools,
+                linux-lab (شبیه‌ساز لینوکس؛ docs/linux-lab/ARCHITECTURE.md)
   pages/        یک فایل برای هر مسیر
   lib/          persian.ts, aparat.ts, labels.ts, routes.ts, utils.ts, text.ts
   schemas/      content.ts (Zod، مشترک بین build و اپ)

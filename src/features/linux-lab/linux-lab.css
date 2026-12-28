@@ -1,0 +1,104 @@
+/* Terminal colours. Both schemes keep every colour at 4.5:1 or better against the background. */
+.term {
+  --t-bg: #0b1220;
+  --t-bar: #131c2e;
+  --t-line: #2a3750;
+  --t-ink: #e2e8f0;
+  --t-dim: #a3b1c6;
+  --t-1: #fb8a8a;
+  --t-2: #5fe08c;
+  --t-3: #fbc34a;
+  --t-4: #86b2ff;
+  --t-5: #dcaefc;
+  --t-6: #6fe3f4;
+  --t-7: #cbd5e1;
+  --t-mark: #fbbf24;
+  background: var(--t-bg);
+  color: var(--t-ink);
+}
+.term[data-scheme='light'] {
+  --t-bg: #fcfdff;
+  --t-bar: #eef2f8;
+  --t-line: #cbd5e1;
+  --t-ink: #0f172a;
+  --t-dim: #475569;
+  --t-1: #b91c1c;
+  --t-2: #166534;
+  --t-3: #854d0e;
+  --t-4: #1d4ed8;
+  --t-5: #7e22ce;
+  --t-6: #0e6377;
+  --t-7: #475569;
+  --t-mark: #fde68a;
+}
+.term-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--t-size, 15px);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 8;
+}
+/* Persian text inside a line keeps its own direction without disturbing the columns. */
+.term-line { min-height: 1.5em; unicode-bidi: plaintext; text-align: left; }
+.term-text .t-bold { font-weight: 700; }
+.term-text .t-inverse { background: var(--t-ink); color: var(--t-bg); }
+.term-text .t-c1 { color: var(--t-1); }
+.term-text .t-c2 { color: var(--t-2); }
+.term-text .t-c3 { color: var(--t-3); }
+.term-text .t-c4 { color: var(--t-4); }
+.term-text .t-c5 { color: var(--t-5); }
+.term-text .t-c6 { color: var(--t-6); }
+.term-text .t-c7 { color: var(--t-7); }
+.term-text mark { background: var(--t-mark); color: #0f172a; }
+.term-input {
+  flex: 1 1 12ch;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  direction: ltr;
+  text-align: left;
+  caret-color: var(--t-ink);
+}
+.term-input:focus-visible { outline: none; }
+/* Like a real terminal, nothing shows while a password is typed. */
+.term-input[data-secret='true'] { color: transparent; caret-color: transparent; }
+.term:focus-within { border-color: var(--color-primary); }
+.term-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-sm);
+  color: var(--t-ink);
+  font-size: 0.8125rem;
+}
+.term-btn:hover { background: var(--t-line); }
+.term-btn:focus-visible { outline: 2px solid var(--t-4); outline-offset: 1px; }
+.term-key {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.5rem;
+  padding-inline: 0.6rem;
+  border: 1px solid var(--t-line);
+  border-radius: var(--radius-sm);
+  background: var(--t-bg);
+  color: var(--t-ink);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+/* One-off highlights that follow a change in the virtual computer. */
+@keyframes lab-flash { from { background: var(--color-accent-soft); } }
+@keyframes lab-travel { from { transform: translateX(var(--lab-from, 3rem)); opacity: 0.2; } }
+.lab-flash { animation: lab-flash 1.6s var(--ease-out); }
+.lab-travel { animation: lab-travel 0.7s var(--ease-out); }

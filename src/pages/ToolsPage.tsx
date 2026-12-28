@@ -10,7 +10,7 @@ import { routes } from '@/lib/routes'
 import { usePageMeta } from '@/hooks/usePageMeta'
 
 export default function ToolsPage() {
-  usePageMeta('ابزارهای آموزشی', 'مبدل مبنا، ماشین‌حساب زیرشبکه، گیت‌های منطقی، مبدل واحدهای ذخیره‌سازی و زمین‌بازی HTML')
+  usePageMeta('ابزارهای آموزشی', 'آزمایشگاه تعاملی لینوکس، مبدل مبنا، ماشین‌حساب زیرشبکه، گیت‌های منطقی، مبدل واحدهای ذخیره‌سازی و زمین‌بازی HTML')
   return (
     <>
       <PageHeader title="ابزارهای آموزشی" description="ابزارهایی که به فهمیدن درس‌ها کمک می‌کنند. همه روی همین دستگاه کار می‌کنند و چیزی جایی ارسال نمی‌شود." crumbs={[{ label: 'خانه', to: routes.home() }, { label: 'ابزارها' }]} />
